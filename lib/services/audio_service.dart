@@ -4,8 +4,10 @@ import 'package:audioplayers/audioplayers.dart';
 class AudioService {
   final _music = AudioPlayer();
   final _effects = AudioPlayer();
+  final _tick = AudioPlayer();
   bool _playing = false;
   final _rng = Random();
+  int _lastTickMinute = -1;
 
   Future<void> music(bool on) async {
     if (_playing == on) return;
@@ -37,4 +39,14 @@ class AudioService {
 
   /// صدای پاسخ غلط
   Future<void> wrong() async => play('wrong');
+
+  /// صدای تیک‌تیک آرام هنگام تغییر عقربه (فقط وقتی دقیقه تغییر کند)
+  Future<void> tick(int minuteValue) async {
+    if (minuteValue == _lastTickMinute) return;
+    _lastTickMinute = minuteValue;
+    try {
+      await _tick.stop();
+      await _tick.play(AssetSource('audio/boop.mp3'), volume: .25);
+    } catch (_) {}
+  }
 }

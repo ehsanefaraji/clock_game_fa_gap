@@ -9,13 +9,8 @@ import '../widgets/owl_character.dart';
 import '../widgets/confetti_overlay.dart';
 import 'read_clock_screen.dart';
 
-/// حالت بازی: تنها «practice» باقی می‌ماند (مراحل حذف شد)
-/// daily / duo / parents از UI مخفی هستند ولی کدشان باقی است.
 enum Mode { story, practice, daily, duo }
 
-/// صفحهٔ بازی اصلی
-/// task: خواندن یا تنظیم
-/// kind: عقربه‌ای پنج‌تایی / عقربه‌ای دقیق / دیجیتالی
 class LevelScreen extends StatefulWidget {
   const LevelScreen({
     super.key,
@@ -38,21 +33,21 @@ class LevelScreen extends StatefulWidget {
 class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStateMixin {
   late GameData game;
   late final Random rng = Random();
-  late final AnimationController motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
   final scroll = ScrollController();
 
-  static const int _sessionSize = 10; // هر نشست ۱۰ سؤال
-  int _indexInSession = 0; // شمارهٔ سؤال در نشست فعلی (۰..۹)
-  int _correctInSession = 0; // تعداد پاسخ‌های درست در نشست فعلی
-  int _sessionCount = 1; // شمارهٔ نشست
-  int _totalCorrect = 0; // کل پاسخ‌های درست در این اجرای بازی
+  static const int _sessionSize = 10;
+  int _indexInSession = 0;
+  int _correctInSession = 0;
+  int _sessionCount = 1;
+  int _totalCorrect = 0;
+  int _streak = 0; // زنجیرهٔ پاسخ‌های درست پشت سر هم
+  int _bestStreakThisRun = 0;
 
   Question q = Question(answer: 0, task: Task.read, kind: ClockKind.analogFive, options: const []);
   bool won = false;
   bool wrong = false;
   bool sessionDone = false;
-  String hint = '';
-  bool voiceMissing = false;
+  bool _popupShowing = false;
 
   String get title {
     final t = widget.task == Task.read ? 'خواندن ساعت' : 'تنظیم ساعت';
@@ -71,55 +66,52 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     super.initState();
     game = GameScope.read(context);
     _newQuestion(previous: -1);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || game.locked) return;
-      unawaited(game.say('${userName}، ${widget.kind == ClockKind.digital ? "ساعت دیجیتالی" : "ساعت عقربه‌ای"} رو با هم تمرین کنیم!'));
-    });
   }
 
-  /// ساخت یک سؤال جدید از بانک متناسب با نوع ساعت و نوع وظیفه
   void _newQuestion({required int previous}) {
     final bank = ClockBank.instance;
     q = bank.makeDifferent(widget.kind, widget.task, rng, previous);
     setState(() {
       won = false;
       wrong = false;
-      hint = '';
     });
     if (scroll.hasClients) scroll.jumpTo(0);
-    unawaited(game.say(q.prompt));
   }
 
-  /// پاسخ کاربر بررسی می‌شود
+  /// بررسی پاسخ کاربر و نمایش popup مناسب
   void answer(int t) {
-    if (won || game.locked) return;
+    if (won || _popupShowing || game.locked) return;
     final right = t == q.answer;
     setState(() {
       wrong = !right;
       won = right;
-      hint = right ? '' : _feedback(t);
     });
     unawaited(right ? HapticFeedback.lightImpact() : HapticFeedback.mediumImpact());
 
     if (right) {
       _totalCorrect++;
       _correctInSession++;
-      // صدای آفرین رندوم
+      _streak++;
+      if (_streak > _bestStreakThisRun) _bestStreakThisRun = _streak;
+      if (_streak > game.p.bestStreak) {
+        game.p.bestStreak = _streak;
+        game.save();
+      }
       if (game.p.effects) unawaited(game.audio.correct());
-      final msg = _praiseMessage();
-      unawaited(game.say(msg));
-      // پایان نشست با دکمهٔ دستی کاربر انجام می‌شود (ادامه بازی / پایان نشست)
+      _showCorrectPopup();
     } else {
-      // صدای غلط
+      _streak = 0;
       if (game.p.effects) unawaited(game.audio.wrong());
-      unawaited(game.say(_wrongMessage()));
+      _showWrongPopup();
     }
-
-    if (!MediaQuery.of(context).disableAnimations) motion.forward(from: 0);
   }
 
-  /// پیام تشویقی با نام کاربر
+  /// پیام تشویقی متنوع با توجه به زنجیرهٔ درست
   String _praiseMessage() {
+    if (_streak >= 10) return '🏆 معجزه کردی $userName! ۱۰ تا پشت سر هم درست!';
+    if (_streak >= 7) return '🔥 چه زنجیره‌ای $userName! $_streak تا پشت سر هم!';
+    if (_streak >= 5) return '⭐ پنج تا پشت سر هم $userName! فوق‌العاده‌ای!';
+    if (_streak >= 3) return '🎉 سه تا پشت سر هم $userName! داری گرم می‌شی!';
     final messages = <String>[
       'آفرین $userName! خیلی خوب بود!',
       'ایول $userName! درست زدی!',
@@ -127,30 +119,44 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       'چه باهوشی $userName! درست بود!',
       'عالی بود $userName! بزن بریم بعدی!',
       'تبریک $userName! یک ستارهٔ دیگه گرفتی!',
+      'آفرین قهرمان $userName! درست بود!',
+      'چه خوب $userName! عقربه‌ها رو درست خوندی!',
+      'آفرین $userName! دقتت عالیه!',
+      'بسیار خوب بود $userName!',
+      'آفرین خفن $userName!',
+      'آره آره $userName! همین‌طور بمون!',
+      'توپ بود $userName!',
+      'آفرین ستاره $userName!',
+      'عالی $userName! حالا یک تازه!',
     ];
     return messages[_totalCorrect % messages.length];
   }
 
-  /// پیام غلط با نام کاربر
+  /// پیام غلط متنوع
   String _wrongMessage() {
     final messages = <String>[
       'نزدیک بود $userName! دوباره فکر کن.',
       'اشکالی نداره $userName! یه بار دیگه امتحان کن.',
       'حتماً می‌تونی $userName! دوباره نگاه کن.',
       'غلط بود $userName ولی ناامید نشو!',
+      'هی هی $userName! دقت کن، می‌تونی!',
+      'نزدیک بود $userName! یکم بیشتر دقت کن.',
+      'اشکالی نداره قهرمان $userName! دوباره سعی کن.',
+      'ببین $userName، عقربه‌ها رو دوباره نگاه کن.',
     ];
     return messages[_totalCorrect % messages.length];
   }
 
-  /// پیام پایان نشست
   String _sessionEndMessage() {
     if (_correctInSession == _sessionSize) {
-      return '$userName، توپ بود! همهٔ $_sessionSize تا رو درست زدی!';
+      return '$userName، توپ بود! همهٔ $_sessionSize تا رو درست زدی! 🏆';
     }
-    return '$userName، ${_correctInSession} تا از $_sessionSize تا رو درست زدی. آفرین!';
+    if (_correctInSession >= 8) {
+      return '$userName، $_correctInSession از $_sessionSize! تقریباً کامل! ⭐';
+    }
+    return '$userName، $_correctInSession از $_sessionSize درست. آفرین! 🎉';
   }
 
-  /// بازخورد مناسب هنگام پاسخ غلط
   String _feedback(int t) {
     if (widget.kind == ClockKind.digital) {
       if (t ~/ 60 == q.answer ~/ 60) return 'ساعت درست بود، ولی دقیقه‌ها رو دوباره نگاه کن.';
@@ -166,42 +172,141 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     return 'اول عقربهٔ ساعت و بعد عقربهٔ دقیقه رو نگاه کن.';
   }
 
-  /// کاربر «دوباره امتحان کن» را زد → سؤال همان می‌ماند
-  void _retry() {
+  void _showCorrectPopup() {
+    _popupShowing = true;
+    final msg = _praiseMessage();
+    unawaited(game.say(msg));
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text('🎉 آفرین!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 32, color: Color(themeColor()))),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Owl(size: 120, mood: OwlMood.celebrating, wearing: game.p.wearing),
+          const SizedBox(height: 12),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
+          if (_streak >= 2) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(color: const Color(0xFFFFD166), borderRadius: BorderRadius.circular(20)),
+              child: Text('🔥 زنجیره: $_streak درست پشت سر هم', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: ink)),
+            ),
+          ],
+        ]),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _popupShowing = false;
+              _onContinue();
+            },
+            icon: const Icon(Icons.play_arrow_rounded, color: Color(0xFF06D6A0)),
+            label: const Text('ادامه', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFF06D6A0))),
+          ),
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _popupShowing = false;
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+            icon: const Icon(Icons.home_rounded, color: Color(0xFFFFC76C)),
+            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFFFFC76C))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showWrongPopup() {
+    _popupShowing = true;
+    final msg = _wrongMessage();
+    final hint = _feedback(q.answer == 0 ? 60 : 0); // برای نمایش hint
+    unawaited(game.say('$msg $hint'));
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text('🤔 نزدیک بود!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 30, color: const Color(0xFFEF476F))),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Owl(size: 120, mood: OwlMood.encouraging, wearing: game.p.wearing),
+          const SizedBox(height: 12),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: const Color(0xFFFFF3D7), borderRadius: BorderRadius.circular(12)),
+            child: Text(hint, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: ink, height: 1.4)),
+          ),
+        ]),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _popupShowing = false;
+              _onRetry();
+            },
+            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF06D6A0)),
+            label: const Text('دوباره امتحان کن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFF06D6A0))),
+          ),
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _popupShowing = false;
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+            icon: const Icon(Icons.home_rounded, color: Color(0xFFFFC76C)),
+            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFFFFC76C))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ادامه: سؤال بعدی یا پایان نشست
+  void _onContinue() {
+    if (_indexInSession + 1 >= _sessionSize) {
+      // پایان نشست
+      setState(() => sessionDone = true);
+      if (scroll.hasClients) scroll.jumpTo(0);
+      if (game.p.effects) unawaited(game.audio.play('tada'));
+      unawaited(game.say(_sessionEndMessage()));
+    } else {
+      setState(() {
+        _indexInSession++;
+        won = false;
+        wrong = false;
+      });
+      if (scroll.hasClients) scroll.jumpTo(0);
+      _newQuestion(previous: q.answer);
+    }
+  }
+
+  /// دوباره امتحان کن: همان سؤال باقی بماند
+  void _onRetry() {
     game.audio.select();
     setState(() {
       wrong = false;
       won = false;
-      hint = '';
     });
   }
 
-  /// کاربر «تمرین جدید» را زد → سؤال واقعاً عوض شود
-  void _newPractice() {
+  /// تمرین جدید: سؤال واقعاً عوض شود
+  void _onNewPractice() {
     game.audio.select();
     setState(() {
       wrong = false;
       won = false;
-      hint = '';
     });
     _newQuestion(previous: q.answer);
   }
 
-  /// کاربر «ادامه بازی» را زد → سؤال بعدی در نشست
-  void _nextQuestion() {
-    game.audio.select();
-    setState(() {
-      _indexInSession++;
-      won = false;
-      wrong = false;
-      hint = '';
-    });
-    if (scroll.hasClients) scroll.jumpTo(0);
-    _newQuestion(previous: q.answer);
-  }
-
-  /// کاربر «نشست بعدی» را زد → شمارش نشست ریست
-  void _nextSession() {
+  /// نشست بعدی
+  void _onNextSession() {
     game.audio.select();
     setState(() {
       _indexInSession = 0;
@@ -212,18 +317,10 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     _newQuestion(previous: -1);
   }
 
-  Future<void> repeatVoice(String text) async {
-    if (!game.p.voice) {
-      setState(() => voiceMissing = true);
-      return;
-    }
-    final ok = await game.tts.say(text);
-    if (mounted) setState(() => voiceMissing = !ok);
-  }
+  int themeColor() => game.p.themeColor;
 
   @override
   void dispose() {
-    motion.dispose();
     scroll.dispose();
     super.dispose();
   }
@@ -240,19 +337,20 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
         title: title,
         child: Stack(children: [
           Pad(children: [
-            Owl(size: 150, mood: OwlMood.celebrating, wearing: game.p.wearing),
+            Owl(size: 160, mood: OwlMood.celebrating, wearing: game.p.wearing),
             Card(
               color: paper,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(children: [
-                  Text(_sessionEndMessage(), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  Text('نشست $fa($_sessionCount): ${fa(_correctInSession)} از ${fa(_sessionSize)} درست', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text('کل پاسخ‌های درست این بازی: ${fa(_totalCorrect)}', style: const TextStyle(fontSize: 16)),
-                  const SizedBox(height: 12),
-                  PlayButton('🎮 نشست بعدی', _nextSession, color: const Color(0xFF55EFC4)),
-                  PlayButton('🗺️ بازگشت به نقشه', () => Navigator.pop(context), color: const Color(0xFFFFC76C)),
+                  Text(_sessionEndMessage(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
+                  const SizedBox(height: 10),
+                  Text('نشست ${fa(_sessionCount)}: ${fa(_correctInSession)} از ${fa(_sessionSize)} درست', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text('کل پاسخ‌های درست: ${fa(_totalCorrect)}', style: const TextStyle(fontSize: 16)),
+                  Text('بهترین زنجیرهٔ این بازی: ${fa(_bestStreakThisRun)} درست پشت سر هم 🔥', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 14),
+                  PlayButton('🎮 نشست بعدی', _onNextSession, color: const Color(0xFF55EFC4)),
+                  PlayButton('🗺️ بازگشت به صفحهٔ اصلی', () => Navigator.of(context).popUntil((r) => r.isFirst), color: const Color(0xFFFFC76C)),
                 ]),
               ),
             ),
@@ -264,102 +362,90 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
 
     return Sky(
       title: title,
-      child: ListView(
-        controller: scroll,
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-        children: [
-          // کارت پرسش
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF5DB),
-              borderRadius: BorderRadius.circular(23),
-              border: Border.all(color: const Color(0xFFAA7036), width: 2),
-              boxShadow: const [BoxShadow(color: Color(0x50362B20), blurRadius: 8, offset: Offset(0, 3))],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-              child: Column(children: [
-                LinearProgressIndicator(
-                  value: (_indexInSession + (won ? 1 : 0)) / _sessionSize,
-                  semanticsLabel: 'پیشرفت نشست',
-                  minHeight: 6,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Owl(size: 50, wearing: game.p.wearing, mood: won ? OwlMood.happy : wrong ? OwlMood.encouraging : OwlMood.thinking),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text('$userName، تیکو می‌پرسد', style: const TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: Color(0xFF174A4F)))),
-                  IconButton(tooltip: 'شنیدن پرسش', onPressed: () => repeatVoice(q.prompt), icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF174A4F))),
-                ]),
-                Text(
-                  'سؤال ${fa(_indexInSession + 1)} از ${fa(_sessionSize)} • نشست ${fa(_sessionCount)}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 5),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFEBC0),
-                    borderRadius: const BorderRadiusDirectional.only(topStart: Radius.circular(5), topEnd: Radius.circular(18), bottomStart: Radius.circular(18), bottomEnd: Radius.circular(18)),
-                    border: Border.all(color: const Color(0xFFBE874A)),
-                  ),
-                  child: Text(q.prompt, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 24, color: ink, fontWeight: FontWeight.bold, height: 1.4)),
-                ),
-                if (won || wrong)
-                  AnimatedBuilder(
-                    animation: motion,
-                    builder: (context, child) => Transform.translate(
-                      offset: Offset(wrong ? sin(motion.value * pi * 6) * 4 * (1 - motion.value) : 0, 0),
-                      child: child,
-                    ),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        won ? _praiseMessage() : hint,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: won ? const Color(0xFF246839) : const Color(0xFF8A431F)),
+      child: Stack(children: [
+        ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+          children: [
+            // کارت پرسش
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF5DB),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFAA7036), width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x50362B20), blurRadius: 8, offset: Offset(0, 3))],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Column(children: [
+                  // نوار پیشرفت + شمارش زنجیره
+                  Row(children: [
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        value: (_indexInSession + (won ? 1 : 0)) / _sessionSize,
+                        semanticsLabel: 'پیشرفت نشست',
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(8),
+                        backgroundColor: const Color(0xFFEAD9C0),
+                        valueColor: AlwaysStoppedAnimation(Color(themeColor())),
                       ),
                     ),
+                    if (_streak >= 2) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(color: const Color(0xFFFFD166), borderRadius: BorderRadius.circular(12)),
+                        child: Text('🔥 ${fa(_streak)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
+                      ),
+                    ],
+                  ]),
+                  const SizedBox(height: 8),
+                  // جغد + متن تیکو
+                  Row(children: [
+                    Owl(size: 56, wearing: game.p.wearing, mood: won ? OwlMood.celebrating : wrong ? OwlMood.encouraging : OwlMood.thinking),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('$userName، تیکو می‌پرسد', style: const TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: Color(0xFF174A4F)))),
+                  ]),
+                  Text(
+                    'سؤال ${fa(_indexInSession + 1)} از ${fa(_sessionSize)} • نشست ${fa(_sessionCount)}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.bold),
                   ),
-                if (voiceMissing) const Text('صدای فارسی دستگاه در دسترس نیست یا خاموش است.', style: TextStyle(fontSize: 14, color: ink)),
-              ]),
+                  const SizedBox(height: 6),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFEBC0),
+                      borderRadius: const BorderRadiusDirectional.only(topStart: Radius.circular(5), topEnd: Radius.circular(18), bottomStart: Radius.circular(18), bottomEnd: Radius.circular(18)),
+                      border: Border.all(color: const Color(0xFFBE874A)),
+                    ),
+                    child: Text(q.prompt, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: ink, fontWeight: FontWeight.bold, height: 1.4)),
+                  ),
+                ]),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          KeyedSubtree(
-            key: ValueKey('${q.answer}_${q.task}_${q.kind}_$_indexInSession'),
-            child: switch ((q.task, q.kind)) {
-              (Task.read, ClockKind.digital) => DigitalReadClock(q, won ? null : answer),
-              (Task.set, ClockKind.digital) => DigitalSetClock(q, won ? null : answer),
-              (Task.read, _) => ReadClockScreen(q, won ? null : answer),
-              (Task.set, _) => SetClockScreen(q, won ? null : answer),
-            },
-          ),
-          // دکمه‌های پایین بر اساس وضعیت
-          if (won) ...[
-            const SizedBox(height: 8),
-            if (_indexInSession + 1 < _sessionSize)
-              PlayButton('🎮 ادامه بازی - سؤال بعدی', _nextQuestion, color: const Color(0xFF55EFC4))
-            else
-              PlayButton('🎉 پایان نشست', () {
-                setState(() => sessionDone = true);
-                if (scroll.hasClients) scroll.jumpTo(0);
-                if (game.p.effects) unawaited(game.audio.play('tada'));
-                unawaited(game.say(_sessionEndMessage()));
-              }, color: const Color(0xFF55EFC4)),
-            PlayButton('🗺️ بازگشت به نقشه', () => Navigator.pop(context), color: const Color(0xFFFFC76C)),
+            const SizedBox(height: 10),
+            KeyedSubtree(
+              key: ValueKey('${q.answer}_${q.task}_${q.kind}_$_indexInSession'),
+              child: switch ((q.task, q.kind)) {
+                (Task.read, ClockKind.digital) => DigitalReadClock(q, won ? null : answer),
+                (Task.set, ClockKind.digital) => DigitalSetClock(q, won ? null : answer),
+                (Task.read, _) => ReadClockScreen(q, won ? null : answer),
+                (Task.set, _) => SetClockScreen(q, won ? null : answer),
+              },
+            ),
+            // دکمهٔ «تمرین جدید» در حالت غلط (در صورت بستن popup بدون انتخاب)
+            if (wrong) ...[
+              const SizedBox(height: 8),
+              PlayButton('🎲 تمرین جدید', _onNewPractice, color: const Color(0xFFFFD166)),
+            ],
           ],
-          if (wrong) ...[
-            const SizedBox(height: 8),
-            PlayButton('🔄 دوباره امتحان کن', _retry, color: const Color(0xFF06D6A0)),
-            PlayButton('🎲 تمرین جدید', _newPractice, color: const Color(0xFFFFD166)),
-            PlayButton('🗺️ بازگشت به نقشه', () => Navigator.pop(context), color: const Color(0xFFFFC76C)),
-          ],
-        ],
-      ),
+        ),
+        // بارش کاغذ رنگی هنگام پاسخ درست
+        if (won && !MediaQuery.of(context).disableAnimations)
+          Positioned.fill(child: IgnorePointer(child: ConfettiOverlay())),
+      ]),
     );
   }
 }

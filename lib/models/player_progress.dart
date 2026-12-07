@@ -1,12 +1,13 @@
 class PlayerProgress {
-  PlayerProgress(this.stars, this.owned, this.spent, this.coins, this.limit, this.music, this.voice, this.effects, this.wearing, this.daily, this.name, this.numbersPersian);
+  PlayerProgress(this.stars, this.owned, this.spent, this.coins, this.limit, this.music, this.voice, this.effects, this.wearing, this.daily, this.name, this.numbersPersian, this.themeColor, this.bestStreak);
   PlayerProgress.empty()
-      : this({}, {}, 0, 0, 0, true, true, true, '', '', 'دوست کوچولو', true);
+      : this({}, {}, 0, 0, 0, true, true, true, '', '', 'دوست کوچولو', true, 0xFF6C5CE7, 0);
   final Map<String,int> stars;
   final Set<String> owned;
-  int spent, coins, limit;
+  int spent, coins, limit, bestStreak;
   bool music, voice, effects, numbersPersian;
   String wearing, daily, name;
+  int themeColor; // رنگ موضوعی برنامه (مقدار Color.value)
   int lastWorld = 0;
   bool completedWorld(int world) => List.generate(10, (i) => stars['$world:$i'] ?? 0).every((count) => count > 0);
   int get nextStoryLevel {
@@ -19,7 +20,6 @@ class PlayerProgress {
   }
   int get balance => coins - spent;
   int get total => stars.values.fold(0,(a,b)=>a+b);
-  // همهٔ مراحل همیشه باز هستند — قفل برداشته شد
   bool open(int w,int l) => true;
   Map<String,dynamic> toJson()=> {
     'stars':stars,
@@ -35,6 +35,8 @@ class PlayerProgress {
     'lastWorld':lastWorld,
     'name':name,
     'numbersPersian':numbersPersian,
+    'themeColor':themeColor,
+    'bestStreak':bestStreak,
   };
   factory PlayerProgress.fromJson(Map<String,dynamic> j) => PlayerProgress(
     Map<String,int>.from(j['stars'] as Map? ?? {}),
@@ -49,5 +51,7 @@ class PlayerProgress {
     j['daily'] as String? ?? '',
     j['name'] as String? ?? 'دوست کوچولو',
     j['numbersPersian'] as bool? ?? true,
+    j['themeColor'] as int? ?? 0xFF6C5CE7,
+    j['bestStreak'] as int? ?? 0,
   )..lastWorld = (j['lastWorld'] as int? ?? 0).clamp(0, 4).toInt();
 }

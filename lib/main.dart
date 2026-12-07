@@ -64,6 +64,7 @@ class _ClockAppState extends State<ClockApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    data.addListener(_onDataChanged);
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!active) return;
       final now = ProgressService.day();
@@ -82,6 +83,10 @@ class _ClockAppState extends State<ClockApp> with WidgetsBindingObserver {
     });
   }
 
+  void _onDataChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     active = state == AppLifecycleState.resumed;
@@ -92,6 +97,7 @@ class _ClockAppState extends State<ClockApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     timer.cancel();
+    data.removeListener(_onDataChanged);
     WidgetsBinding.instance.removeObserver(this);
     data.dispose();
     super.dispose();
@@ -160,7 +166,7 @@ class _ClockAppState extends State<ClockApp> with WidgetsBindingObserver {
         locale: const Locale('fa', 'IR'),
         supportedLocales: const [Locale('fa', 'IR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: theme(),
+        theme: theme(themeColorValue: data.p.themeColor),
         builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
         home: const HomeScreen(),
       ),

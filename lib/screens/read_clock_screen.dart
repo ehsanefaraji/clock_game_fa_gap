@@ -28,7 +28,7 @@ class ReadClockScreen extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-//   عقربه‌ای: تنظیم
+//   عقربه‌ای: تنظیم (با دکمهٔ بررسی)
 // ─────────────────────────────────────────────────────────────
 class SetClockScreen extends StatefulWidget {
   const SetClockScreen(this.q, this.answer, {super.key});
@@ -41,19 +41,22 @@ class SetClockScreen extends StatefulWidget {
 class _SetClockScreenState extends State<SetClockScreen> {
   late int t = widget.q.answer == 0 ? 60 : 0;
 
-  void update(int next, {bool commit = true}) {
+  void update(int next) {
     if (widget.answer == null) return;
     setState(() => t = wrapTime(next));
-    if (commit) check();
   }
 
+  /// دکمهٔ بررسی: مقدار فعلی را به level_screen می‌فرستد تا صحت‌سنجی شود
   void check() {
-    if (t == widget.q.answer) widget.answer?.call(t);
+    if (widget.answer == null) return;
+    GameScope.of(context).audio.select();
+    widget.answer?.call(t);
   }
 
   @override
   Widget build(BuildContext context) {
-    final persian = GameScope.of(context).p.numbersPersian;
+    final g = GameScope.of(context);
+    final persian = g.p.numbersPersian;
     final on = widget.answer != null;
     return _Panel(child: Column(children: [
       AnalogClock(
@@ -61,24 +64,35 @@ class _SetClockScreenState extends State<SetClockScreen> {
         reveal: true,
         persianNumbers: persian,
         magnify: true,
-        edit: on ? (next) => update(next, commit: false) : null,
-        editEnd: check,
+        exact: widget.q.kind == ClockKind.analogExact,
+        edit: on ? (next) => update(next) : null,
+        onMinuteChange: on ? (minute) => g.audio.tick(minute) : null,
       ),
       const SizedBox(height: 8),
       Text(
         digitalEn(t),
         textDirection: TextDirection.ltr,
-        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: ink),
+        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Lalezar'),
       ),
       const SizedBox(height: 4),
-      const Text('عقربه را بکش یا از دکمه‌ها کمک بگیر.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
+      const Text('عقربه را بکش یا از دکمه‌ها کمک بگیر، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       const SizedBox(height: 8),
       _Pairs(children: [
-        _Choice('یک ساعت جلو', on ? () { GameScope.of(context).audio.select(); update(t + 60); } : null),
-        _Choice('۵ دقیقه جلو', on ? () { GameScope.of(context).audio.select(); update(t + 5); } : null),
-        _Choice('یک ساعت عقب', on ? () { GameScope.of(context).audio.select(); update(t - 60); } : null),
-        _Choice('۵ دقیقه عقب', on ? () { GameScope.of(context).audio.select(); update(t - 5); } : null),
+        _Choice('یک ساعت جلو', on ? () { g.audio.select(); update(t + 60); } : null),
+        _Choice('۵ دقیقه جلو', on ? () { g.audio.select(); update(t + 5); } : null),
+        _Choice('یک ساعت عقب', on ? () { g.audio.select(); update(t - 60); } : null),
+        _Choice('۵ دقیقه عقب', on ? () { g.audio.select(); update(t - 5); } : null),
       ]),
+      const SizedBox(height: 10),
+      // دکمهٔ بررسی
+      SizedBox(
+        width: double.infinity,
+        child: PlayButton(
+          '✓ بررسی کن',
+          on ? check : null,
+          color: const Color(0xFF55EFC4),
+        ),
+      ),
     ]));
   }
 }
@@ -93,14 +107,18 @@ class DigitalReadClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = (q.answer ~/ 60) % 12;
-    final m = q.answer % 60;
-    final hh = h == 0 ? 12 : h;
+    final h = (q.answer ~/ 60) % 12; // 0..11
+    final m = q.answer % 60; // 0..59
+    final hh = h == 0 ? 12 : h; // 1..12
+    final h1 = hh ~/ 10; // 0 یا 1
+    final h2 = hh % 10; // 0..9
+    final m1 = m ~/ 10; // 0..5
+    final m2 = m % 10; // 0..9
     return _Panel(child: Column(children: [
-      DigitalClock(hour: hh, minute: m, editable: false, size: 1.0),
-      const SizedBox(height: 12),
-      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
+      DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0),
+      const SizedBox(height: 14),
+      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
+      const SizedBox(height: 10),
       _Pairs(children: [
         for (final t in q.options)
           _Choice(words(t), answer == null ? null : () => answer?.call(t), correct: answer == null && t == q.answer),
@@ -110,7 +128,7 @@ class DigitalReadClock extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-//   دیجیتالی: تنظیم (متن فارسی هدف + ۴ فلش ▲▼ روی هر رقم)
+//   دیجیتالی: تنظیم (متن فارسی هدف + فلش‌های مستقل برای هر رقم)
 // ─────────────────────────────────────────────────────────────
 class DigitalSetClock extends StatefulWidget {
   const DigitalSetClock(this.q, this.answer, {super.key});
@@ -121,20 +139,75 @@ class DigitalSetClock extends StatefulWidget {
 }
 
 class _DigitalSetClockState extends State<DigitalSetClock> {
-  late int h = (widget.q.answer ~/ 60) % 12; // 0..11
-  late int m = widget.q.answer % 60; // 0..59
+  late int h1, h2, m1, m2;
 
-  int get displayHour => h == 0 ? 12 : h; // 1..12 برای نمایش
+  @override
+  void initState() {
+    super.initState();
+    final h = (widget.q.answer ~/ 60) % 12; // 0..11
+    final m = widget.q.answer % 60; // 0..59
+    // شروع از یک زمان متفاوت از هدف
+    final startH = (h + 5) % 12;
+    final startM = (m + 23) % 60;
+    final hh = startH == 0 ? 12 : startH; // 1..12
+    h1 = hh ~/ 10;
+    h2 = hh % 10;
+    m1 = startM ~/ 10;
+    m2 = startM % 10;
+  }
 
-  void _set(int newH, int newM) {
+  int get displayHour => h1 * 10 + h2;
+  int get displayMinute => m1 * 10 + m2;
+
+  /// پس از هر تغییر، ساعت را در بازهٔ ۱..۱۲ نگه می‌داریم
+  void _clampHour() {
+    int hour = h1 * 10 + h2;
+    if (hour == 0) hour = 12;
+    else if (hour > 12) hour = ((hour - 1) % 12) + 1;
+    h1 = hour ~/ 10;
+    h2 = hour % 10;
+  }
+
+  void _changeH1(int delta) {
     if (widget.answer == null) return;
     GameScope.of(context).audio.select();
     setState(() {
-      h = ((newH % 12) + 12) % 12;
-      m = ((newM % 60) + 60) % 60;
+      h1 = ((h1 + delta) % 2 + 2) % 2; // 0 یا ۱
+      _clampHour();
     });
-    final t = h * 60 + m;
-    if (t == widget.q.answer) widget.answer?.call(t);
+  }
+
+  void _changeH2(int delta) {
+    if (widget.answer == null) return;
+    GameScope.of(context).audio.select();
+    setState(() {
+      h2 = ((h2 + delta) % 10 + 10) % 10;
+      _clampHour();
+    });
+  }
+
+  void _changeM1(int delta) {
+    if (widget.answer == null) return;
+    GameScope.of(context).audio.select();
+    setState(() {
+      m1 = ((m1 + delta) % 6 + 6) % 6; // 0..5
+    });
+  }
+
+  void _changeM2(int delta) {
+    if (widget.answer == null) return;
+    GameScope.of(context).audio.select();
+    setState(() {
+      m2 = ((m2 + delta) % 10 + 10) % 10;
+    });
+  }
+
+  /// دکمهٔ بررسی: مقدار فعلی را به level_screen می‌فرستد
+  void check() {
+    if (widget.answer == null) return;
+    GameScope.of(context).audio.select();
+    final t = (displayHour % 12) * 60 + displayMinute;
+    widget.answer?.call(t);
   }
 
   @override
@@ -144,32 +217,45 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
       // متن فارسی ساعت هدف
       Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: const Color(0xFFFFEBC0),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0xFFBE874A), width: 2),
         ),
         child: Column(children: [
-          const Text('ساعت را تنظیم کن تا بشود:', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: ink)),
-          const SizedBox(height: 6),
-          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 22, fontWeight: FontWeight.bold, color: ink, height: 1.4)),
+          const Text('ساعت را تنظیم کن تا بشود:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, fontWeight: FontWeight.bold, color: ink, height: 1.4)),
         ]),
       ),
-      const SizedBox(height: 12),
-      // ساعت دیجیتال قابل تنظیم
+      const SizedBox(height: 14),
+      // ساعت دیجیتال قابل تنظیم - هر رقم فلش مستقل دارد
       DigitalClock(
-        hour: displayHour,
-        minute: m,
+        h1: h1, h2: h2, m1: m1, m2: m2,
         editable: on,
         size: 1.0,
-        onHourUp: on ? () => _set(h + 1, m) : null,
-        onHourDown: on ? () => _set(h - 1, m) : null,
-        onMinuteUp: on ? () => _set(h, m + 1) : null,
-        onMinuteDown: on ? () => _set(h, m - 1) : null,
+        onH1Up: on ? () => _changeH1(1) : null,
+        onH1Down: on ? () => _changeH1(-1) : null,
+        onH2Up: on ? () => _changeH2(1) : null,
+        onH2Down: on ? () => _changeH2(-1) : null,
+        onM1Up: on ? () => _changeM1(1) : null,
+        onM1Down: on ? () => _changeM1(-1) : null,
+        onM2Up: on ? () => _changeM2(1) : null,
+        onM2Down: on ? () => _changeM2(-1) : null,
       ),
-      const SizedBox(height: 8),
-      const Text('برای تغییر هر رقم، فلش بالایی یا پایینی آن را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
+      const SizedBox(height: 10),
+      const Text('با فلش‌های ▲▼ هر رقم را جداگانه تنظیم کن، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+      const SizedBox(height: 12),
+      // دکمهٔ بررسی
+      SizedBox(
+        width: double.infinity,
+        child: PlayButton(
+          '✓ بررسی کن',
+          on ? check : null,
+          color: const Color(0xFF55EFC4),
+        ),
+      ),
     ]));
   }
 }
@@ -182,11 +268,11 @@ class _Panel extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: paper,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFE2BD90)),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0xFFE2BD90), width: 2),
           boxShadow: const [BoxShadow(color: Color(0x503D2C1E), offset: Offset(0, 4), blurRadius: 12)],
         ),
         child: child,
@@ -217,11 +303,11 @@ class _Choice extends StatelessWidget {
         foregroundColor: ink,
         disabledBackgroundColor: correct ? const Color(0xFFBDDFB5) : const Color(0xFFEDE4D7),
         disabledForegroundColor: ink,
-        minimumSize: const Size(0, 56),
+        minimumSize: const Size(0, 60),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.3)),
     );
   }
 }

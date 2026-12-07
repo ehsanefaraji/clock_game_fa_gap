@@ -15,20 +15,24 @@ class AnalogClock extends StatefulWidget {
     this.reveal = false,
     this.persianNumbers = true,
     this.magnify = true,
+    this.exact = false,
+    this.onMinuteChange,
   });
   final int time;
   final bool reveal;
   final bool persianNumbers;
-  final bool magnify; // نمایش ذره‌بین دقیقه هنگام ویرایش
+  final bool magnify;
+  final bool exact; // در حالت دقیق، عقربهٔ دقیقه به ۱ دقیقه snap می‌شود
   final ValueChanged<int>? edit;
   final VoidCallback? editEnd;
+  final ValueChanged<int>? onMinuteChange; // هنگام تغییر دقیقه (برای صدای تیک)
   @override
   State<AnalogClock> createState() => _AnalogClockState();
 }
 
 class _AnalogClockState extends State<AnalogClock> {
   bool? hour;
-  int? tick;
+  int? _tickMinute; // دقیقهٔ فعلی هنگام کشیدن (۰..۵۹)
 
   void drag(Offset point, double side, {bool start = false}) {
     final v = point - Offset(side / 2, side / 2);
@@ -44,15 +48,41 @@ class _AnalogClockState extends State<AnalogClock> {
     final isHour = hour;
     if (isHour == null) return;
     final turn = (atan2(v.dx, -v.dy) / (2 * pi)) % 1;
-    final division = (turn * 12 - (isHour ? (widget.time % 60) / 60 : 0)).round() % 12;
-    setState(() => tick = (turn * 12).round() % 12);
     final time = widget.time;
-    widget.edit?.call(isHour ? division * 60 + time % 60 : time ~/ 60 * 60 + division * 5);
+
+    if (isHour) {
+      // عقربهٔ ساعت
+      final division = (turn * 12 - (time % 60) / 60).round() % 12;
+      final newTime = division * 60 + time % 60;
+      final newMinute = newTime % 60;
+      if (newMinute != (_tickMinute ?? time % 60)) {
+        _tickMinute = newMinute;
+        widget.onMinuteChange?.call(newMinute);
+      }
+      widget.edit?.call(newTime);
+    } else if (widget.exact) {
+      // حالت دقیق: عقربهٔ دقیقه به ۱ دقیقه snap می‌شود
+      final minute = (turn * 60).round() % 60;
+      if (minute != (_tickMinute ?? time % 60)) {
+        _tickMinute = minute;
+        widget.onMinuteChange?.call(minute);
+      }
+      widget.edit?.call(time ~/ 60 * 60 + minute);
+    } else {
+      // حالت پنج‌تایی: به ۵ دقیقه snap می‌شود
+      final division = (turn * 12).round() % 12;
+      final minute = division * 5;
+      if (minute != (_tickMinute ?? time % 60)) {
+        _tickMinute = minute;
+        widget.onMinuteChange?.call(minute);
+      }
+      widget.edit?.call(time ~/ 60 * 60 + minute);
+    }
   }
 
   void stop({required bool commit}) {
     setState(() {
-      tick = null;
+      _tickMinute = null;
       hour = null;
     });
     if (commit) widget.editEnd?.call();
@@ -60,13 +90,11 @@ class _AnalogClockState extends State<AnalogClock> {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        // ساعت بزرگ‌تر: حداقل ۲۶۰، حداکثر ۴۶۰ پیکسل
         final side = min(c.maxWidth, (MediaQuery.sizeOf(context).height * .55).clamp(280.0, 460.0).toDouble());
         final editable = widget.edit != null;
-        final isMinute = hour == false && tick != null;
-        // دقیقه‌ای که در حال حاضر روی آن هستیم (۱..۶۰)
-        final minuteNow = (isMinute ? (tick! * 5) : (widget.time % 60));
-        final minuteLabel = minuteNow == 0 ? 60 : minuteNow;
+        final isMinute = hour == false && _tickMinute != null;
+        // دقیقهٔ نمایش در ذره‌بین: هنگام کشیدن از _tickMinute استفاده می‌کنیم
+        final displayMinute = _tickMinute ?? (widget.time % 60);
         return Column(children: [
           Stack(
             clipBehavior: Clip.none,
@@ -85,7 +113,7 @@ class _AnalogClockState extends State<AnalogClock> {
                   child: SizedBox.square(
                     dimension: side,
                     child: CustomPaint(
-                      painter: _Clock(widget.time, tick, hour, widget.persianNumbers),
+                      painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers),
                     ),
                   ),
                 ),
@@ -96,7 +124,7 @@ class _AnalogClockState extends State<AnalogClock> {
                   top: -8,
                   right: -8,
                   child: _MinuteMagnifier(
-                    minute: minuteLabel,
+                    minute: displayMinute,
                     persian: widget.persianNumbers,
                   ),
                 ),
@@ -118,36 +146,40 @@ class _AnalogClockState extends State<AnalogClock> {
 /// ویجت ذره‌بین: یک دایرهٔ رنگی با عدد دقیقه درونش
 class _MinuteMagnifier extends StatelessWidget {
   const _MinuteMagnifier({required this.minute, required this.persian});
-  final int minute;
+  final int minute; // 0..59
   final bool persian;
   @override
   Widget build(BuildContext context) {
-    final label = persian ? fa(minute) : '$minute';
+    // نمایش دقیقه: ۰ → «۶۰» (موقعیت دوازده)، در غیر این صورت همان عدد ۱..۵۹
+    final label = persian ? fa(minute == 0 ? 60 : minute) : (minute == 0 ? '60' : '$minute');
     return Material(
-      elevation: 6,
-      borderRadius: BorderRadius.circular(36),
+      elevation: 8,
+      borderRadius: BorderRadius.circular(40),
       color: Colors.white,
       child: Container(
-        width: 78,
-        height: 78,
+        width: 88,
+        height: 88,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: const Color(0xFFFFEAC0),
-          border: Border.all(color: _minuteInk, width: 3),
+          border: Border.all(color: _minuteInk, width: 4),
+          boxShadow: const [
+            BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 4)),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('دقیقه', style: TextStyle(fontSize: 11, color: _minuteInk, fontWeight: FontWeight.bold)),
+            const Text('دقیقه', style: TextStyle(fontSize: 12, color: _minuteInk, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
             Text(
               label,
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                fontSize: 28,
+                fontSize: 32,
                 fontWeight: FontWeight.bold,
                 color: _minuteInk,
-                fontFamily: 'Vazirmatn',
+                fontFamily: 'Lalezar',
               ),
             ),
           ],
@@ -158,9 +190,9 @@ class _MinuteMagnifier extends StatelessWidget {
 }
 
 class _Clock extends CustomPainter {
-  _Clock(this.time, this.tick, this.hour, this.persianNumbers);
+  _Clock(this.time, this.tickMinute, this.hour, this.persianNumbers);
   final int time;
-  final int? tick;
+  final int? tickMinute; // دقیقهٔ فعلی هنگام کشیدن (۰..۵۹)
   final bool? hour;
   final bool persianNumbers;
   @override
@@ -173,12 +205,11 @@ class _Clock extends CustomPainter {
       final angle = i * pi / 30;
       final dir = Offset(sin(angle), -cos(angle));
       final major = i % 5 == 0;
-      final active = tick != null && tick! * 5 == i;
+      final active = tickMinute != null && tickMinute == i;
       final accent = hour == true ? _hourInk : _minuteInk;
       if (active) canvas.drawCircle(o + dir * r * .72, r * .13, Paint()..color = accent.withValues(alpha: .18));
       canvas.drawLine(o + dir * r * .92, o + dir * r * (major ? .84 : .89), Paint()..color = (active ? accent : major ? ink : const Color(0xFFAF7854))..strokeWidth = (major ? 3 : 1.2)..strokeCap = StrokeCap.round);
       if (major) {
-        // اعداد ۱..۱۲ بر اساس انتخاب کاربر (فارسی یا انگلیسی)
         final numText = i == 0 ? 12 : i ~/ 5;
         final text = persianNumbers ? fa(numText) : '$numText';
         final direction = persianNumbers ? TextDirection.rtl : TextDirection.ltr;
@@ -186,9 +217,9 @@ class _Clock extends CustomPainter {
           text: TextSpan(
             text: text,
             style: TextStyle(
-              fontFamily: 'Vazirmatn',
+              fontFamily: 'Lalezar',
               fontWeight: FontWeight.bold,
-              fontSize: r * .18,
+              fontSize: r * .20,
               color: ink,
             ),
           ),
@@ -208,5 +239,5 @@ class _Clock extends CustomPainter {
   }
   @override
   bool shouldRepaint(covariant _Clock old) =>
-      old.time != time || old.tick != tick || old.hour != hour || old.persianNumbers != persianNumbers;
+      old.time != time || old.tickMinute != tickMinute || old.hour != hour || old.persianNumbers != persianNumbers;
 }

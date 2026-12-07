@@ -4,30 +4,23 @@ import '../models/question.dart';
 import '../theme/app_theme.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
-import 'shop_screen.dart';
-import 'world_map_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context) {
     final g = GameScope.of(context);
-    void play(Widget page) {
-      g.audio.music(g.p.music);
-      go(context, page);
-    }
-
-    VoidCallback? launch(Widget page) => g.locked ? null : () => play(page);
 
     return Sky(
       title: 'ساعت بازی',
       child: Pad(children: [
+        // ── کارت خوشامد + ستاره‌ها ──────────────────────────────
         Container(
           decoration: BoxDecoration(
             color: paper,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(28),
             border: Border.all(color: const Color(0xFFB27B44), width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x453A3021), blurRadius: 12, offset: Offset(0, 5))],
+            boxShadow: const [BoxShadow(color: Color(0x453A3021), blurRadius: 14, offset: Offset(0, 5))],
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
@@ -35,19 +28,21 @@ class HomeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
               child: Column(children: [
-                const Text('تیکو، جغد ساعت‌ساز', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: Color(0xFF16494D), fontSize: 32, height: 1.15)),
+                const Text('تیکو، جغد ساعت‌ساز', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: Color(0xFF16494D), fontSize: 34, height: 1.15)),
                 Text(
                   g.locked ? 'زمان بازی امروز تمام شد.' : 'سلام ${g.p.name}! آماده‌ای با هم ساعت را کشف کنیم؟',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.bold, fontFamily: 'Lalezar'),
                 ),
+                const SizedBox(height: 12),
+                // ── نمایش ستاره‌های بزرگ ──────────────────────────────
+                _StarCounter(count: g.p.total, bestStreak: g.p.bestStreak),
               ]),
             ),
           ]),
         ),
 
-        // ── دو قسمت اصلی ──────────────────────────────────────────
-        const Text('کجا برویم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: ink, fontSize: 28)),
+        const Text('کجا برویم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: ink, fontSize: 32)),
 
         // بخش ۱: خواندن ساعت
         _SectionCard(
@@ -67,37 +62,20 @@ class HomeScreen extends StatelessWidget {
           onTap: () => _showSetMenu(context, g),
         ),
 
-        // دکمهٔ تنظیمات (نام کاربر، زبان اعداد، صداها)
+        // دکمهٔ تنظیمات (بدون سؤال ریاضی)
         _SectionCard(
           icon: Icons.settings_rounded,
           title: 'تنظیمات',
-          subtitle: 'نام تو، زبان اعداد و صداها',
+          subtitle: 'نام تو، رنگ بازی و صداها',
           color: const Color(0xFFFFEDC8),
-          onTap: () => parentGate(context),
+          onTap: () => go(context, const ParentScreen()),
         ),
 
-        // دکمهٔ نقشهٔ دنیاها (اختیاری - نمایش پیشرفت)
-        _SectionCard(
-          icon: Icons.map_rounded,
-          title: 'نقشهٔ دنیاها',
-          subtitle: 'پیشرفت بازی‌ات را ببین',
-          color: const Color(0xFFD9F2E8),
-          onTap: launch(const WorldMapScreen()),
-        ),
-
-        // دکمهٔ فروشگاه تیکو (پوشیدنی‌ها با سکه)
-        _SectionCard(
-          icon: Icons.storefront_rounded,
-          title: 'فروشگاه تیکو',
-          subtitle: 'کلاه و عینک برای جغد',
-          color: const Color(0xFFFFE6D9),
-          onTap: launch(const ShopScreen()),
-        ),
+        // نقشهٔ دنیاها و فروشگاه مخفی شدند
       ]),
     );
   }
 
-  /// منوی «خواندن ساعت»: سه نوع ساعت
   void _showReadMenu(BuildContext context, GameData g) {
     g.audio.select();
     showModalBottomSheet(
@@ -105,7 +83,7 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: paper,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => Pad(children: [
-        const Text('کدام ساعت را بخوانیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: ink)),
+        const Text('کدام ساعت را بخوانیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
         PlayButton('🕰️ عقربه‌ای - دقیقه‌های پنج‌تایی', g.locked ? null : () => _pickAnalogLang(context, g, Task.read, ClockKind.analogFive), color: const Color(0xFFFFD166)),
         PlayButton('🕰️ عقربه‌ای - ساعت دقیق', g.locked ? null : () => _pickAnalogLang(context, g, Task.read, ClockKind.analogExact), color: const Color(0xFF06D6A0)),
         PlayButton('📱 ساعت دیجیتالی', g.locked ? null : () => _goDirect(context, LevelScreen(task: Task.read, kind: ClockKind.digital)), color: const Color(0xFF118AB2)),
@@ -113,7 +91,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// منوی «تنظیم ساعت»: سه نوع ساعت
   void _showSetMenu(BuildContext context, GameData g) {
     g.audio.select();
     showModalBottomSheet(
@@ -121,7 +98,7 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: paper,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => Pad(children: [
-        const Text('کدام ساعت را تنظیم کنیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: ink)),
+        const Text('کدام ساعت را تنظیم کنیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
         PlayButton('🕰️ عقربه‌ای - دقیقه‌های پنج‌تایی', g.locked ? null : () => _pickAnalogLang(context, g, Task.set, ClockKind.analogFive), color: const Color(0xFFFFC76C)),
         PlayButton('🕰️ عقربه‌ای - ساعت دقیق', g.locked ? null : () => _pickAnalogLang(context, g, Task.set, ClockKind.analogExact), color: const Color(0xFFEF476F)),
         PlayButton('📱 ساعت دیجیتالی', g.locked ? null : () => _goDirect(context, LevelScreen(task: Task.set, kind: ClockKind.digital)), color: const Color(0xFF6C5CE7)),
@@ -129,20 +106,19 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// بستن منوی پایین و سپس پیمایش به صفحهٔ داده‌شده (برای ساعت دیجیتالی)
   void _goDirect(BuildContext context, Widget page) {
-    Navigator.pop(context); // بستن bottom sheet
+    Navigator.pop(context);
     go(context, page);
   }
 
-  /// برای ساعت عقربه‌ای: ابتدا انتخاب زبان اعداد (فارسی/انگلیسی) سپس ورود به بازی
   void _pickAnalogLang(BuildContext context, GameData g, Task task, ClockKind kind) {
-    Navigator.pop(context); // بستن منوی پایین
+    Navigator.pop(context);
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('اعداد ساعت چه باشد؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 24)),
-        content: const Text('برای ساعت عقربه‌ای می‌توانی اعداد را فارسی یا انگلیسی انتخاب کنی.', textAlign: TextAlign.center),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('اعداد ساعت چه باشد؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28)),
+        content: const Text('برای ساعت عقربه‌ای می‌توانی اعداد را فارسی یا انگلیسی انتخاب کنی.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
           TextButton.icon(
@@ -153,8 +129,8 @@ class HomeScreen extends StatelessWidget {
               Navigator.pop(context);
               go(context, LevelScreen(task: task, kind: kind));
             },
-            icon: const Text('۱', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            icon: const Text('۱', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
           ),
           TextButton.icon(
             onPressed: () {
@@ -164,11 +140,43 @@ class HomeScreen extends StatelessWidget {
               Navigator.pop(context);
               go(context, LevelScreen(task: task, kind: kind));
             },
-            icon: const Text('1', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-            label: const Text('English 1 2 3', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            icon: const Text('1', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            label: const Text('English 1 2 3', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// نمایش ستاره‌های جمع‌شده با آیکون بزرگ و جذاب
+class _StarCounter extends StatelessWidget {
+  const _StarCounter({required this.count, required this.bestStreak});
+  final int count;
+  final int bestStreak;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFFFFD93D), Color(0xFFFFA502)]),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFB47E50), width: 2),
+        boxShadow: const [BoxShadow(color: Color(0x44FFA502), blurRadius: 8, offset: Offset(0, 3))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        // ستارهٔ بزرگ با درخشش
+        Stack(alignment: Alignment.center, children: [
+          Icon(Icons.star_rounded, size: 56, color: const Color(0xFFFFEB99).withValues(alpha: .5)),
+          const Icon(Icons.star_rounded, size: 44, color: Colors.white),
+        ]),
+        const SizedBox(width: 10),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${fa(count)} ستاره', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Lalezar')),
+          if (bestStreak > 0)
+            Text('بهترین زنجیره: ${fa(bestStreak)} 🔥', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
+        ]),
+      ]),
     );
   }
 }
@@ -185,7 +193,7 @@ class _SectionCard extends StatelessWidget {
     final g = GameScope.of(context);
     return Material(
         color: color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFB38660))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFB38660), width: 2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap == null
@@ -195,25 +203,23 @@ class _SectionCard extends StatelessWidget {
                   onTap!();
                 },
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Row(children: [
-              CircleAvatar(radius: 28, backgroundColor: paper, foregroundColor: const Color(0xFF194F53), child: Icon(icon, size: 28)),
-              const SizedBox(width: 12),
+              CircleAvatar(radius: 30, backgroundColor: paper, foregroundColor: const Color(0xFF194F53), child: Icon(icon, size: 32)),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: ink, height: 1.15)),
-                    Text(subtitle, style: const TextStyle(fontSize: 16, color: ink, height: 1.4)),
+                    Text(title, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink, height: 1.15)),
+                    Text(subtitle, style: const TextStyle(fontSize: 17, color: ink, height: 1.4, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left_rounded, color: ink),
+              const Icon(Icons.chevron_left_rounded, color: ink, size: 30),
             ]),
           ),
         ),
       );
   }
 }
-
-/// پلی معرفی‌شدهٔ اصلی از home_screen.dart باقی بماند تا world_map_screen به آن وابسته باشد

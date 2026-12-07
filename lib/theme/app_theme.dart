@@ -14,16 +14,55 @@ const worldBgAssets = [
   'assets/images/world_workshop.png',
   'assets/images/world_time.png',
 ];
-ThemeData theme() {
-  final base = ThemeData(useMaterial3:true,fontFamily:'Vazirmatn',colorScheme:ColorScheme.fromSeed(seedColor:magicPurple).copyWith(onSurface:ink),scaffoldBackgroundColor:Colors.transparent);
-  return base.copyWith(textTheme:base.textTheme.apply(bodyColor:ink,displayColor:ink).copyWith(bodyMedium:const TextStyle(fontSize:18,height:1.5),bodyLarge:const TextStyle(fontSize:20,height:1.5),titleLarge:const TextStyle(fontSize:24,fontWeight:FontWeight.w700,height:1.5)),appBarTheme:const AppBarTheme(backgroundColor:Color(0xFFFFF3D7),foregroundColor:ink,centerTitle:true,titleTextStyle:TextStyle(fontFamily:'Lalezar',color:ink,fontSize:27)));
+
+/// پالت‌های رنگ موضوعی قابل انتخاب در تنظیمات
+class ThemePalette {
+  final String name;
+  final Color primary;
+  final Color gradient1;
+  final Color gradient2;
+  const ThemePalette(this.name, this.primary, this.gradient1, this.gradient2);
 }
+
+const themePalettes = [
+  ThemePalette('بنفش جادویی', Color(0xFF6C5CE7), Color(0xFFBCECE0), Color(0xFFFFD5AB)),
+  ThemePalette('آسمانی', Color(0xFF74B9FF), Color(0xFFD6EAFF), Color(0xFFFFE6D9)),
+  ThemePalette('صورتی', Color(0xFFFD79A8), Color(0xFFFFE4F1), Color(0xFFFFEBC2)),
+  ThemePalette('سبز', Color(0xFF55EFC4), Color(0xFFD9F7E5), Color(0xFFFFEAC5)),
+  ThemePalette('نارنجی', Color(0xFFFFA502), Color(0xFFFFF3D7), Color(0xFFFFD5AB)),
+];
+
+ThemeData theme({int themeColorValue = 0xFF6C5CE7}) {
+  final primary = Color(themeColorValue);
+  final base = ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Vazirmatn',
+    colorScheme: ColorScheme.fromSeed(seedColor: primary).copyWith(onSurface: ink),
+    scaffoldBackgroundColor: Colors.transparent,
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink).copyWith(
+      bodyMedium: const TextStyle(fontSize: 20, height: 1.5, fontWeight: FontWeight.w500),
+      bodyLarge: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w500),
+      titleLarge: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, height: 1.4, fontFamily: 'Lalezar'),
+      titleMedium: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.4, fontFamily: 'Lalezar'),
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xFFFFF3D7),
+      foregroundColor: ink,
+      centerTitle: true,
+      titleTextStyle: TextStyle(fontFamily: 'Lalezar', color: ink, fontSize: 30),
+    ),
+  );
+}
+
 class Sky extends StatelessWidget {
-  const Sky({super.key,required this.title,required this.child,this.world = -1});
+  const Sky({super.key, required this.title, required this.child, this.world = -1});
   final String title;
   final Widget child;
   final int world;
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final bg = world >= 0 && world < worldBgAssets.length ? worldBgAssets[world] : null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -41,18 +80,23 @@ class Sky extends StatelessWidget {
     );
   }
 }
+
 class Pad extends StatelessWidget {
   const Pad({super.key,required this.children});
   final List<Widget> children;
-  @override Widget build(BuildContext context)=> ListView(padding:const EdgeInsets.fromLTRB(18,8,18,24),children:[for(final w in children) Padding(padding:const EdgeInsets.only(bottom:12),child:w)]);
+  @override
+  Widget build(BuildContext context)=> ListView(padding:const EdgeInsets.fromLTRB(18,8,18,24),children:[for(final w in children) Padding(padding:const EdgeInsets.only(bottom:14),child:w)]);
 }
+
 class PlayButton extends StatefulWidget {
   const PlayButton(this.label,this.action,{super.key,this.color=magicYellow});
   final String label;
   final VoidCallback? action;
   final Color color;
-  @override State<PlayButton> createState()=>_PlayButtonState();
+  @override
+  State<PlayButton> createState()=>_PlayButtonState();
 }
+
 class _PlayButtonState extends State<PlayButton> with SingleTickerProviderStateMixin {
   late final AnimationController a=AnimationController(vsync:this,duration:const Duration(milliseconds:240));
   @override void dispose(){a.dispose();super.dispose();}
@@ -64,20 +108,21 @@ class _PlayButtonState extends State<PlayButton> with SingleTickerProviderStateM
       onPointerUp:(_)=>a.reverse(),
       onPointerCancel:(_)=>a.reverse(),
       child:Material(
-        borderRadius:BorderRadius.circular(24),
+        borderRadius:BorderRadius.circular(26),
         color:widget.action==null?const Color(0xFFEADFDB):widget.color,
         elevation:widget.action==null?0:6,
         shadowColor:widget.action==null?Colors.transparent:widget.color.withValues(alpha: 0.4),
         child:InkWell(
-          borderRadius:BorderRadius.circular(24),
+          borderRadius:BorderRadius.circular(26),
           onTap:widget.action,
-          child:Padding(padding:const EdgeInsets.symmetric(vertical:14,horizontal:18),
-            child:Center(child:Text(widget.label,textAlign:TextAlign.center,style:const TextStyle(color:ink,fontSize:18,height:1.5,fontWeight:FontWeight.bold)))),
+          child:Padding(padding:const EdgeInsets.symmetric(vertical:16,horizontal:20),
+            child:Center(child:Text(widget.label,textAlign:TextAlign.center,style:const TextStyle(color:ink,fontSize:20,height:1.4,fontWeight:FontWeight.bold,fontFamily:'Lalezar')))),
         ),
       ),
     )),
   );
 }
+
 Future<T?> go<T>(BuildContext context,Widget page)=>Navigator.of(context).push<T>(PageRouteBuilder<T>(
   transitionDuration:const Duration(milliseconds:400),
   reverseTransitionDuration:const Duration(milliseconds:300),
