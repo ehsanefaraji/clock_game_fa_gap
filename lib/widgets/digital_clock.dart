@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../models/clock_theme.dart';
 
 /// ساعت دیجیتالی فانتزی و کودکانه با ۴ رقم مستقل
 /// هر رقم فلش ▲/▼ مخصوص خودش را دارد
@@ -21,6 +22,7 @@ class DigitalClock extends StatelessWidget {
     this.editable = false,
     this.size = 1.0,
     this.accentColor = const Color(0xFFFFD93D),
+    this.themeId = 'digital_classic',
   });
 
   final int h1, h2, m1, m2; // ۴ رقم مستقل
@@ -28,16 +30,19 @@ class DigitalClock extends StatelessWidget {
   final bool editable;
   final double size;
   final Color accentColor;
+  final Color digitColor;
+  final String themeId;
 
   @override
   Widget build(BuildContext context) {
+    final spec = clockTheme(themeId, ClockThemeKind.digital);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFF6B9D), Color(0xFFC44569), Color(0xFF6C5CE7)],
+          colors: [spec.primary, spec.secondary, spec.primary],
         ),
         borderRadius: BorderRadius.circular(32),
         border: Border.all(color: Colors.white.withValues(alpha: .9), width: 5),
@@ -51,11 +56,12 @@ class DigitalClock extends StatelessWidget {
         child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _DigitBox(digit: h1, onUp: editable ? onH1Up : null, onDown: editable ? onH1Down : null, size: size, accentColor: accentColor),
-          _DigitBox(digit: h2, onUp: editable ? onH2Up : null, onDown: editable ? onH2Down : null, size: size, accentColor: accentColor),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 4 * size), child: Text(spec.emoji, style: TextStyle(fontSize: 26 * size))),
+          _DigitBox(digit: h1, onUp: editable ? onH1Up : null, onDown: editable ? onH1Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
+          _DigitBox(digit: h2, onUp: editable ? onH2Up : null, onDown: editable ? onH2Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
           _Colon(size: size),
-          _DigitBox(digit: m1, onUp: editable ? onM1Up : null, onDown: editable ? onM1Down : null, size: size, accentColor: accentColor),
-          _DigitBox(digit: m2, onUp: editable ? onM2Up : null, onDown: editable ? onM2Down : null, size: size, accentColor: accentColor),
+          _DigitBox(digit: m1, onUp: editable ? onM1Up : null, onDown: editable ? onM1Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
+          _DigitBox(digit: m2, onUp: editable ? onM2Up : null, onDown: editable ? onM2Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
         ],
       ),
       ),
@@ -64,7 +70,7 @@ class DigitalClock extends StatelessWidget {
 }
 
 class _DigitBox extends StatelessWidget {
-  const _DigitBox({required this.digit, required this.onUp, required this.onDown, required this.size, required this.accentColor});
+  const _DigitBox({required this.digit, required this.onUp, required this.onDown, required this.size, required this.accentColor, this.digitColor = const Color(0xFF1B1B3A)});
   final int digit;
   final VoidCallback? onUp, onDown;
   final double size;
@@ -98,7 +104,7 @@ class _DigitBox extends StatelessWidget {
           height: 96 * size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1B3A),
+            color: digitColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: accentColor, width: 3),
             boxShadow: const [
