@@ -46,7 +46,9 @@ class DigitalClock extends StatelessWidget {
           BoxShadow(color: Color(0x44FFFFFF), offset: Offset(0, 2), blurRadius: 4),
         ],
       ),
-      child: Row(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _DigitBox(digit: h1, onUp: editable ? onH1Up : null, onDown: editable ? onH1Down : null, size: size, accentColor: accentColor),
@@ -55,6 +57,7 @@ class DigitalClock extends StatelessWidget {
           _DigitBox(digit: m1, onUp: editable ? onM1Up : null, onDown: editable ? onM1Down : null, size: size, accentColor: accentColor),
           _DigitBox(digit: m2, onUp: editable ? onM2Up : null, onDown: editable ? onM2Down : null, size: size, accentColor: accentColor),
         ],
+      ),
       ),
     );
   }
