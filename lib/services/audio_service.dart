@@ -1,15 +1,40 @@
+import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
+
 class AudioService {
   final _music = AudioPlayer();
   final _effects = AudioPlayer();
   bool _playing = false;
+  final _rng = Random();
+
   Future<void> music(bool on) async {
     if (_playing == on) return;
     _playing = on;
     try {
-      if (on) { await _music.setReleaseMode(ReleaseMode.loop); await _music.play(AssetSource('audio/music.mp3'),volume:.16); }
-      else { await _music.stop(); }
-    } catch (_) { _playing = false; }
+      if (on) {
+        await _music.setReleaseMode(ReleaseMode.loop);
+        await _music.play(AssetSource('audio/music.mp3'), volume: .16);
+      } else {
+        await _music.stop();
+      }
+    } catch (_) {
+      _playing = false;
+    }
   }
-  Future<void> play(String name) async { try { await _effects.stop(); await _effects.play(AssetSource('audio/$name.mp3'),volume:.48); } catch (_) {} }
+
+  Future<void> play(String name) async {
+    try {
+      await _effects.stop();
+      await _effects.play(AssetSource('audio/$name.mp3'), volume: .48);
+    } catch (_) {}
+  }
+
+  /// صدای انتخاب هنگام کلیک روی بخش‌ها و مراحل
+  Future<void> select() async => play('select');
+
+  /// صدای پاسخ درست: یکی از افرین/افرین۲ به‌صورت رندوم
+  Future<void> correct() async => play(_rng.nextBool() ? 'afarin' : 'afarin2');
+
+  /// صدای پاسخ غلط
+  Future<void> wrong() async => play('wrong');
 }

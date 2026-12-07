@@ -1,61 +1,186 @@
 import 'dart:math';
 
-String fa(Object value) => '$value'.replaceAllMapped(RegExp('[0-9]'), (m) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(m[0]!)]);
+/// تبدیل اعداد انگلیسی به فارسی
+String fa(Object value) =>
+    '$value'.replaceAllMapped(RegExp('[0-9]'), (m) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(m[0]!)]);
+
 int wrapTime(int t) => ((t % 720) + 720) % 720;
-const hourWords = ['دوازده','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده'];
-const minuteWords = ['صفر','پنج','ده','پانزده','بیست','بیست و پنج','سی','سی و پنج','چهل','چهل و پنج','پنجاه','پنجاه و پنج'];
+
+const hourWords = [
+  'دوازده', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده', 'یازده'
+];
+
+const minuteWordsFive = [
+  'صفر', 'پنج', 'ده', 'پانزده', 'بیست', 'بیست و پنج',
+  'سی', 'سی و پنج', 'چهل', 'چهل و پنج', 'پنجاه', 'پنجاه و پنج'
+];
+
+/// نام فارسی اعداد ۰ تا ۵۹ (برای حالت دقیق)
+const minuteWordsAll = [
+  'صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه',
+  'ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده',
+  'بیست', 'بیست و یک', 'بیست و دو', 'بیست و سه', 'بیست و چهار', 'بیست و پنج', 'بیست و شش', 'بیست و هفت', 'بیست و هشت', 'بیست و نه',
+  'سی', 'سی و یک', 'سی و دو', 'سی و سه', 'سی و چهار', 'سی و پنج', 'سی و شش', 'سی و هفت', 'سی و هشت', 'سی و نه',
+  'چهل', 'چهل و یک', 'چهل و دو', 'چهل و سه', 'چهل و چهار', 'چهل و پنج', 'چهل و شش', 'چهل و هفت', 'چهل و هشت', 'چهل و نه',
+  'پنجاه', 'پنجاه و یک', 'پنجاه و دو', 'پنجاه و سه', 'پنجاه و چهار', 'پنجاه و پنج', 'پنجاه و شش', 'پنجاه و هفت', 'پنجاه و هشت', 'پنجاه و نه',
+];
+
+/// تبدیل زمان (دقیقه از ۰) به متن فارسی ساعت
+/// - ربع → پانزده دقیقه
+/// - نیم → سی دقیقه
+/// - دقیقه‌های غیر مضرب ۵ هم به‌صورت متن فارسی نوشته می‌شوند
 String words(int t) {
   final w = wrapTime(t);
   final h = (w ~/ 60) % 12;
   final m = w % 60;
   final hour = hourWords[h];
-  return switch (m) {
-    0 => 'ساعت $hour',
-    15 => '$hour و ربع',
-    30 => '$hour و نیم',
-    55 => 'پنج دقیقه به ${hourWords[(h + 1) % 12]}',
-    _ => '$hour و ${m % 5 == 0 ? minuteWords[m ~/ 5] : fa(m)} دقیقه',
-  };
+  if (m == 0) return 'ساعت $hour';
+  if (m == 15) return 'ساعت $hour و پانزده دقیقه';
+  if (m == 30) return 'ساعت $hour و سی دقیقه';
+  if (m == 45) return 'ساعت $hour و چهل و پنج دقیقه';
+  if (m == 55) return 'پنج دقیقه به ${hourWords[(h + 1) % 12]}';
+  if (m % 5 == 0) return 'ساعت $hour و ${minuteWordsFive[m ~/ 5]} دقیقه';
+  return 'ساعت $hour و ${minuteWordsAll[m]} دقیقه';
 }
-String digital(int t) { final w = wrapTime(t); return fa('${(w ~/ 60) % 12 == 0 ? 12 : (w ~/ 60) % 12}:${(w % 60).toString().padLeft(2,'0')}'); }
-const storyLevelsPerWorld = 12;
 
-enum Task { read, set, math }
+/// نمایش ساعت دیجیتالی فارسی (۱۲ ساعته) به‌صورت hh:mm
+String digitalFa(int t) {
+  final w = wrapTime(t);
+  final h = (w ~/ 60) % 12;
+  final m = w % 60;
+  final hh = h == 0 ? 12 : h;
+  return fa('${hh.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}');
+}
+
+/// نمایش ساعت دیجیتالی انگلیسی (۱۲ ساعته)
+String digitalEn(int t) {
+  final w = wrapTime(t);
+  final h = (w ~/ 60) % 12;
+  final m = w % 60;
+  final hh = h == 0 ? 12 : h;
+  return '${hh.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+}
+
+/// نوع وظیفه: خواندن یا تنظیم
+enum Task { read, set }
+
+/// نوع صفحهٔ ساعت: عقربه‌ای پنج‌تایی، عقربه‌ای دقیق، دیجیتالی
+enum ClockKind { analogFive, analogExact, digital }
+
+/// ساختار یک سؤال
 class Question {
-  const Question(this.answer, this.task, this.options, {this.start = 0, this.delta = 0});
-  final int answer, start, delta;
+  const Question({
+    required this.answer,
+    required this.task,
+    required this.kind,
+    required this.options,
+  });
+  final int answer; // زمان صحیح به دقیقه (۰..۷۱۹)
   final Task task;
-  final List<int> options;
-  static List<Question> story(int world, int level, Random random) {
-    final tasks = [Task.read, Task.set, Task.read, Task.set, level.isEven ? Task.read : Task.set];
-    return make(world, level, tasks.length, random, sequence: tasks);
+  final ClockKind kind;
+  final List<int> options; // برای خواندن: ۴ گزینه
+
+  String get prompt {
+    switch (task) {
+      case Task.read:
+        return 'ساعت چند است؟';
+      case Task.set:
+        return 'ساعت را روی «${words(answer)}» بگذار.';
+    }
   }
-  static List<Question> make(int world, int level, int count, Random random, {Task? taskFilter, List<Task>? sequence}) {
-    final offsets = <List<int>>[[0],[30],[15,45],[5,10,20,25,35,40,50,55],List.generate(12,(i)=>i*5)][world];
-    final used = <int>{};
-    return List.generate(count, (i) {
-      final task = sequence?[i] ?? taskFilter ?? (world == 4 && (i % 2 == 1 || level > 5 && i % 3 == 0) ? Task.math : (level > 1 && (i + level) % 3 == 0 ? Task.set : Task.read));
-      int start, answer, delta;
-      do {
-        start = random.nextInt(12)*60 + offsets[random.nextInt(offsets.length)];
-        // فقط دلتاهای کوچک و قابل محاسبه برای کودک: 5، 10، 15، 30، 60 دقیقه
-        delta = task == Task.math ? [5,10,15,30,60][random.nextInt(5)] : 0;
-        answer = wrapTime(start + delta);
-      } while (!used.add(answer));
-      final candidates = <int>{answer};
-      candidates.add(wrapTime(answer + 5));
-      candidates.add(wrapTime(answer - 5));
-      final answerHour = (answer ~/ 60) % 12;
-      while (candidates.length < 4) {
-        final dh = 1 + random.nextInt(11);
-        final dm = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55][random.nextInt(11)];
-        final candidate = wrapTime(answer + dh * 60 + dm);
-        final candidateHour = (candidate ~/ 60) % 12;
-        if (candidateHour != answerHour || candidates.where((c) => (c ~/ 60) % 12 != answerHour).length >= 1) {
-          candidates.add(candidate);
-        }
-      }
-      return Question(answer, task, candidates.map(wrapTime).toList()..shuffle(random),start:start,delta:delta);
-    });
+}
+
+/// بانک ساعت‌های ممکن (پایهٔ تولید سؤال)
+class ClockBank {
+  ClockBank._();
+  static final ClockBank instance = ClockBank._();
+
+  /// همهٔ حالت‌های عقربه‌ای پنج‌تایی: ۱۲ × ۱۲ = ۱۴۴ حالت
+  late final List<int> analogFive = [
+    for (var h = 0; h < 12; h++)
+      for (var m = 0; m < 60; m += 5) h * 60 + m,
+  ];
+
+  /// همهٔ حالت‌های عقربه‌ای دقیق: ۱۲ × ۶۰ = ۷۲۰ حالت
+  late final List<int> analogExact = [
+    for (var h = 0; h < 12; h++)
+      for (var m = 0; m < 60; m++) h * 60 + m,
+  ];
+
+  /// همهٔ حالت‌های دیجیتالی: ۱۲ × ۶۰ = ۷۲۰ حالت
+  /// (همان دقیق، ولی فقط برای نمایش دیجیتال)
+  late final List<int> digital = analogExact;
+
+  /// انتخاب تصادفی یک ساعت از بانک متناسب با نوع ساعت
+  int pick(ClockKind kind, Random random) {
+    switch (kind) {
+      case ClockKind.analogFive:
+        return analogFive[random.nextInt(analogFive.length)];
+      case ClockKind.analogExact:
+      case ClockKind.digital:
+        return analogExact[random.nextInt(analogExact.length)];
+    }
+  }
+
+  /// ساخت سؤال خواندن: یک ساعت درست + ۳ گزینهٔ نزدیک (هم نوع)
+  Question readQuestion(ClockKind kind, Random random) {
+    final answer = pick(kind, random);
+    final set = <int>{answer};
+
+    // دو گزینهٔ نزدیک: ±۵ دقیقه و ±۱ ساعت
+    final near = <int>[
+      wrapTime(answer + 5),
+      wrapTime(answer - 5),
+      wrapTime(answer + 60),
+      wrapTime(answer - 60),
+      wrapTime(answer + 10),
+      wrapTime(answer - 10),
+    ]..shuffle(random);
+
+    for (final c in near) {
+      if (set.length >= 4) break;
+      // برای حالت پنج‌تایی، گزینه‌ها هم پنج‌تایی باشند
+      if (kind == ClockKind.analogFive && c % 5 != 0) continue;
+      set.add(c);
+    }
+
+    // پر کردن تا ۴ گزینه در صورت نیاز
+    while (set.length < 4) {
+      final c = pick(kind, random);
+      set.add(c);
+    }
+
+    final opts = set.toList()..shuffle(random);
+    return Question(
+      answer: answer,
+      task: Task.read,
+      kind: kind,
+      options: opts,
+    );
+  }
+
+  /// ساخت سؤال تنظیم: فقط ساعت هدف لازم است (گزینه ندارد)
+  Question setQuestion(ClockKind kind, Random random) {
+    final answer = pick(kind, random);
+    return Question(
+      answer: answer,
+      task: Task.set,
+      kind: kind,
+      options: const [],
+    );
+  }
+
+  /// ساخت سؤال بر اساس نوع وظیفه و نوع ساعت
+  Question make(ClockKind kind, Task task, Random random) {
+    return task == Task.read ? readQuestion(kind, random) : setQuestion(kind, random);
+  }
+
+  /// ساخت یک سؤال جدید متفاوت از سؤال قبلی (جلوگیری از تکرار فوری)
+  Question makeDifferent(ClockKind kind, Task task, Random random, int previousAnswer) {
+    for (var attempt = 0; attempt < 8; attempt++) {
+      final q = make(kind, task, random);
+      if (q.answer != previousAnswer) return q;
+    }
+    return make(kind, task, random);
   }
 }
