@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
-import '../models/question.dart';
-import '../theme/app_theme.dart';
-import '../widgets/analog_clock.dart';
+
+/// در نسخهٔ ۱.۴.0، نوع سؤال «محاسبهٔ زمان» (Task.math) حذف شد.
+/// این کلاس صرفاً برای جلوگیری از خطای کامپایل در کدهای قدیمی باقی مانده است
+/// و نباید استفاده شود. به‌جای آن از ReadClockScreen یا SetClockScreen استفاده کنید.
+@Deprecated('Task.math حذف شد. از ReadClockScreen یا SetClockScreen استفاده کنید.')
 class TimeMathScreen extends StatelessWidget {
-  const TimeMathScreen(this.q,this.answer,{super.key});
-  final Question q;
-  final ValueChanged<int>? answer;
-  @override Widget build(BuildContext context)=>Column(children:[AnalogClock(time:q.start,reveal:true),for(final t in q.options) Padding(padding:const EdgeInsets.only(top:8),child:PlayButton(words(t),answer==null?null:()=>answer!(t),color:paper))]);
+  const TimeMathScreen(this.q, this.answer, {super.key});
+  final dynamic q;
+  final dynamic answer;
+
+  @override
+  Widget build(BuildContext context) => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'این نوع سؤال در نسخهٔ جدید پشتیبانی نمی‌شود.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
 }

@@ -174,11 +174,11 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.icon, required this.title, required this.subtitle, required this.color, required this.onTap});
+  const _SectionCard({required this.icon, required this.title, required this.subtitle, required this.color, this.onTap});
   final IconData icon;
   final String title, subtitle;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -188,10 +188,12 @@ class _SectionCard extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFB38660))),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () {
-            g.audio.select();
-            onTap();
-          },
+          onTap: onTap == null
+              ? null
+              : () {
+                  g.audio.select();
+                  onTap!();
+                },
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(children: [
