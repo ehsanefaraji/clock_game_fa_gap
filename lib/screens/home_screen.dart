@@ -28,11 +28,11 @@ class HomeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
               child: Column(children: [
-                const Text('تیکو، جغد ساعت‌ساز', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: Color(0xFF16494D), fontSize: 34, height: 1.15)),
+                const Text('تیکو، جغد ساعت‌ساز', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', color: Color(0xFF16494D), fontSize: 34, height: 1.15)),
                 Text(
                   g.locked ? 'زمان بازی امروز تمام شد.' : 'سلام ${g.p.name}! آماده‌ای با هم ساعت را کشف کنیم؟',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.bold, fontFamily: 'Lalezar'),
+                  style: const TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn'),
                 ),
                 const SizedBox(height: 12),
                 // ── نمایش ستاره‌های بزرگ ──────────────────────────────
@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
           ]),
         ),
 
-        const Text('کجا برویم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', color: ink, fontSize: 32)),
+        const Text('کجا برویم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', color: ink, fontSize: 32)),
 
         // بخش ۱: خواندن ساعت
         _SectionCard(
@@ -66,7 +66,7 @@ class HomeScreen extends StatelessWidget {
         _SectionCard(
           icon: Icons.settings_rounded,
           title: 'تنظیمات',
-          subtitle: 'نام تو، رنگ بازی و صداها',
+          subtitle: 'نام تو و صداها',
           color: const Color(0xFFFFEDC8),
           onTap: () => go(context, const ParentScreen()),
         ),
@@ -83,7 +83,7 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: paper,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => Pad(children: [
-        const Text('کدام ساعت را بخوانیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
+        const Text('کدام ساعت را بخوانیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink)),
         PlayButton('🕰️ عقربه‌ای - دقیقه‌های پنج‌تایی', g.locked ? null : () => _pickAnalogLang(context, g, Task.read, ClockKind.analogFive), color: const Color(0xFFFFD166)),
         PlayButton('🕰️ عقربه‌ای - ساعت دقیق', g.locked ? null : () => _pickAnalogLang(context, g, Task.read, ClockKind.analogExact), color: const Color(0xFF06D6A0)),
         PlayButton('📱 ساعت دیجیتالی', g.locked ? null : () => _goDirect(context, LevelScreen(task: Task.read, kind: ClockKind.digital)), color: const Color(0xFF118AB2)),
@@ -98,7 +98,7 @@ class HomeScreen extends StatelessWidget {
       backgroundColor: paper,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => Pad(children: [
-        const Text('کدام ساعت را تنظیم کنیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
+        const Text('کدام ساعت را تنظیم کنیم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink)),
         PlayButton('🕰️ عقربه‌ای - دقیقه‌های پنج‌تایی', g.locked ? null : () => _pickAnalogLang(context, g, Task.set, ClockKind.analogFive), color: const Color(0xFFFFC76C)),
         PlayButton('🕰️ عقربه‌ای - ساعت دقیق', g.locked ? null : () => _pickAnalogLang(context, g, Task.set, ClockKind.analogExact), color: const Color(0xFFEF476F)),
         PlayButton('📱 ساعت دیجیتالی', g.locked ? null : () => _goDirect(context, LevelScreen(task: Task.set, kind: ClockKind.digital)), color: const Color(0xFF6C5CE7)),
@@ -117,7 +117,7 @@ class HomeScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('اعداد ساعت چه باشد؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28)),
+        title: const Text('اعداد ساعت چه باشد؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28)),
         content: const Text('برای ساعت عقربه‌ای می‌توانی اعداد را فارسی یا انگلیسی انتخاب کنی.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
@@ -130,7 +130,7 @@ class HomeScreen extends StatelessWidget {
               go(context, LevelScreen(task: task, kind: kind));
             },
             icon: const Text('۱', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
+            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
           ),
           TextButton.icon(
             onPressed: () {
@@ -141,7 +141,7 @@ class HomeScreen extends StatelessWidget {
               go(context, LevelScreen(task: task, kind: kind));
             },
             icon: const Text('1', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-            label: const Text('English 1 2 3', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
+            label: const Text('English 1 2 3', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
           ),
         ],
       ),
@@ -172,7 +172,7 @@ class _StarCounter extends StatelessWidget {
         ]),
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${fa(count)} ستاره', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Lalezar')),
+          Text('${fa(count)} ستاره', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Vazirmatn')),
           if (bestStreak > 0)
             Text('بهترین زنجیره: ${fa(bestStreak)} 🔥', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
         ]),
@@ -211,7 +211,7 @@ class _SectionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink, height: 1.15)),
+                    Text(title, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink, height: 1.15)),
                     Text(subtitle, style: const TextStyle(fontSize: 17, color: ink, height: 1.4, fontWeight: FontWeight.w500)),
                   ],
                 ),
