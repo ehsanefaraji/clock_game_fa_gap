@@ -72,7 +72,7 @@ class _SetClockScreenState extends State<SetClockScreen> {
       Text(
         digitalEn(t),
         textDirection: TextDirection.ltr,
-        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Lalezar'),
+        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Vazirmatn'),
       ),
       const SizedBox(height: 4),
       const Text('عقربه را بکش یا از دکمه‌ها کمک بگیر، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
@@ -111,7 +111,7 @@ class DigitalReadClock extends StatelessWidget {
     return _Panel(child: Column(children: [
       DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0),
       const SizedBox(height: 14),
-      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
+      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
       const SizedBox(height: 10),
       _Pairs(children: [
         for (final t in q.options)
@@ -301,7 +301,7 @@ class _Choice extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.3)),
+      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.3)),
     );
   }
 }
