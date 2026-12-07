@@ -15,9 +15,10 @@ class ReadClockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final persian = GameScope.of(context).p.numbersPersian;
+    final g = GameScope.of(context);
+    final persian = g.p.numbersPersian;
     return _Panel(child: Column(children: [
-      AnalogClock(time: q.answer, reveal: true, persianNumbers: persian, magnify: false),
+      AnalogClock(time: q.answer, reveal: true, persianNumbers: persian, magnify: false, themeId: g.p.analogClockTheme),
       const SizedBox(height: 12),
       _Pairs(children: [
         for (final t in q.options)
@@ -65,6 +66,7 @@ class _SetClockScreenState extends State<SetClockScreen> {
         persianNumbers: persian,
         magnify: true,
         exact: widget.q.kind == ClockKind.analogExact,
+        themeId: g.p.analogClockTheme,
         edit: on ? (next) => update(next) : null,
         onMinuteChange: on ? (minute) => g.audio.tick(minute) : null,
       ),
@@ -101,6 +103,7 @@ class DigitalReadClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final g = GameScope.of(context);
     final h = (q.answer ~/ 60) % 12; // 0..11
     final m = q.answer % 60; // 0..59
     final hh = h == 0 ? 12 : h; // 1..12
@@ -109,7 +112,7 @@ class DigitalReadClock extends StatelessWidget {
     final m1 = m ~/ 10; // 0..5
     final m2 = m % 10; // 0..9
     return _Panel(child: Column(children: [
-      DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0),
+      DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0, themeId: g.p.digitalClockTheme),
       const SizedBox(height: 14),
       const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
       const SizedBox(height: 10),
@@ -207,6 +210,7 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
 
   @override
   Widget build(BuildContext context) {
+    final g = GameScope.of(context);
     final on = widget.answer != null;
     return _Panel(child: Column(children: [
       // متن فارسی ساعت هدف
@@ -230,6 +234,7 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
         h1: h1, h2: h2, m1: m1, m2: m2,
         editable: on,
         size: 1.0,
+        themeId: g.p.digitalClockTheme,
         onH1Up: on ? () => _changeH1(1) : null,
         onH1Down: on ? () => _changeH1(-1) : null,
         onH2Up: on ? () => _changeH2(1) : null,
