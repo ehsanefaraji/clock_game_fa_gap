@@ -4,12 +4,33 @@ import '../models/question.dart';
 import '../theme/app_theme.dart';
 
 /// صفحهٔ تنظیمات (بدون دروازهٔ ریاضی - ورود مستقیم)
-class ParentScreen extends StatelessWidget {
+class ParentScreen extends StatefulWidget {
   const ParentScreen({super.key});
+  @override
+  State<ParentScreen> createState() => _ParentScreenState();
+}
+
+class _ParentScreenState extends State<ParentScreen> {
+  late final TextEditingController nameController;
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final g = GameScope.of(context), p = g.p;
-    final nameController = TextEditingController(text: p.name);
+    if (nameController.text.isEmpty && p.name.isNotEmpty) {
+      nameController.text = p.name;
+    }
     return Sky(
       title: 'تنظیمات',
       child: Pad(children: [
@@ -42,10 +63,13 @@ class ParentScreen extends StatelessWidget {
                   if (trimmed.isNotEmpty) {
                     p.name = trimmed;
                     g.save();
+                    setState(() {});
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نام ذخیره شد.')));
                   } else {
                     p.name = 'دوست کوچولو';
+                    nameController.text = p.name;
                     g.save();
+                    setState(() {});
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نام پیش‌فرض «دوست کوچولو» ذخیره شد.')));
                   }
                 },
