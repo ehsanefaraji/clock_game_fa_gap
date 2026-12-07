@@ -91,6 +91,9 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     if (right) {
       _totalCorrect++;
       _correctInSession++;
+      // هر پاسخ صحیح دقیقاً یک ستاره به کیف پول اضافه می‌کند.
+      game.p.starWallet++;
+      game.save();
       _streak++;
       if (_streak > _bestStreakThisRun) _bestStreakThisRun = _streak;
       if (_streak > game.p.bestStreak) {
@@ -180,12 +183,13 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text('🎉 آفرین!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 32, color: Color(themeColor()))),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Owl(size: 120, mood: OwlMood.celebrating, wearing: game.p.wearing),
           const SizedBox(height: 12),
-          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
           if (_streak >= 2) ...[
             const SizedBox(height: 8),
             Container(
@@ -229,12 +233,13 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text('🤔 نزدیک بود!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 30, color: const Color(0xFFEF476F))),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Owl(size: 120, mood: OwlMood.encouraging, wearing: game.p.wearing),
           const SizedBox(height: 12),
-          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(10),
