@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../models/question.dart';
 import '../models/clock_theme.dart';
 import '../theme/app_theme.dart';
@@ -121,7 +122,7 @@ class _AnalogClockState extends State<AnalogClock> {
                       Positioned.fill(child: CustomPaint(
                         painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
                       )),
-                      Positioned(top: side * .06, right: side * .08, child: IgnorePointer(child: Text(clockTheme(widget.themeId, ClockThemeKind.analog).emoji, style: TextStyle(fontSize: side * .09)))),
+                      Positioned(top: side * .035, right: side * .035, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .19))),
                     ]),
                   ),
                 ),
@@ -250,4 +251,17 @@ class _Clock extends CustomPainter {
   @override
   bool shouldRepaint(covariant _Clock old) =>
       old.time != time || old.tickMinute != tickMinute || old.hour != hour || old.persianNumbers != persianNumbers || old.themeId != themeId;
+}
+
+class _ClockMascot extends StatelessWidget {
+  const _ClockMascot({required this.theme, required this.size});
+  final ClockThemeSpec theme;
+  final double size;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size, height: size,
+    child: theme.assetPath != null
+      ? SvgPicture.asset(theme.assetPath!, fit: BoxFit.contain)
+      : Center(child: Text(theme.emoji, style: TextStyle(fontSize: size * .62))),
+  );
 }
