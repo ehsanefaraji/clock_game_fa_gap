@@ -39,11 +39,13 @@ class _AnalogClockState extends State<AnalogClock> {
     final r = side * .46;
     if (v.distance < 12) return;
     if (start) {
+      hour = null;
       Offset tip(double turn, double length) =>
           Offset(sin(turn * 2 * pi), -cos(turn * 2 * pi)) * r * length;
       final h = (v - tip(widget.time / 720, .46)).distance;
       final m = (v - tip(widget.time / 60, .72)).distance;
-      hour = min(h, m) < r * .20 ? h < m : v.distance < r * .58;
+      final selected = min(h, m) < r * .20 ? h < m : v.distance < r * .58;
+      setState(() => hour = selected);
     }
     final isHour = hour;
     if (isHour == null) return;
