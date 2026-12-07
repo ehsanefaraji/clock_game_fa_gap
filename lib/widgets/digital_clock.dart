@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_theme.dart';
 import '../models/clock_theme.dart';
 
@@ -55,7 +56,7 @@ class DigitalClock extends StatelessWidget {
         child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(padding: EdgeInsets.symmetric(horizontal: 4 * size), child: Text(spec.emoji, style: TextStyle(fontSize: 26 * size))),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 4 * size), child: spec.assetPath != null ? SvgPicture.asset(spec.assetPath!, width: 42 * size, height: 42 * size) : Text(spec.emoji, style: TextStyle(fontSize: 26 * size))),
           _DigitBox(digit: h1, onUp: editable ? onH1Up : null, onDown: editable ? onH1Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
           _DigitBox(digit: h2, onUp: editable ? onH2Up : null, onDown: editable ? onH2Down : null, size: size, accentColor: spec.ink, digitColor: spec.face),
           _Colon(size: size),
