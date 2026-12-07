@@ -77,12 +77,6 @@ class _SetClockScreenState extends State<SetClockScreen> {
       const SizedBox(height: 4),
       const Text('عقربه را بکش یا از دکمه‌ها کمک بگیر، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       const SizedBox(height: 8),
-      _Pairs(children: [
-        _Choice('یک ساعت جلو', on ? () { g.audio.select(); update(t + 60); } : null),
-        _Choice('۵ دقیقه جلو', on ? () { g.audio.select(); update(t + 5); } : null),
-        _Choice('یک ساعت عقب', on ? () { g.audio.select(); update(t - 60); } : null),
-        _Choice('۵ دقیقه عقب', on ? () { g.audio.select(); update(t - 5); } : null),
-      ]),
       const SizedBox(height: 10),
       // دکمهٔ بررسی
       SizedBox(
@@ -226,7 +220,7 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
         child: Column(children: [
           const Text('ساعت را تنظیم کن تا بشود:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
-          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, fontWeight: FontWeight.bold, color: ink, height: 1.4)),
+          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, fontWeight: FontWeight.w800, color: ink, height: 1.5)),
         ]),
       ),
       const SizedBox(height: 14),
