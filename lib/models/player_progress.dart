@@ -22,14 +22,14 @@ class PlayerProgress {
     }
     return 9;
   }
-  int get balance => starWallet > 0 ? starWallet : (coins - spent).clamp(0, 1 << 30);
+  int get balance => (starWallet + coins - spent).clamp(0, 1 << 30);
   int get total => balance;
   bool open(int w,int l) => true;
   Map<String,dynamic> toJson()=> {
     'stars':stars,'owned':owned.toList(),'spent':spent,'coins':coins,'limit':limit,
     'music':music,'voice':voice,'effects':effects,'wearing':wearing,'daily':daily,
     'lastWorld':lastWorld,'name':name,'numbersPersian':numbersPersian,'themeColor':themeColor,
-    'bestStreak':bestStreak,'starWallet':starWallet > 0 ? starWallet : (coins - spent).clamp(0, 1 << 30),'ownedClockThemes':ownedClockThemes.toList(),
+    'bestStreak':bestStreak,'starWallet':starWallet,'ownedClockThemes':ownedClockThemes.toList(),
     'analogClockTheme':analogClockTheme,'digitalClockTheme':digitalClockTheme,
   };
   factory PlayerProgress.fromJson(Map<String,dynamic> j) {
