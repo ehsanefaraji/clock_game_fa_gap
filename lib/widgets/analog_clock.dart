@@ -209,7 +209,7 @@ class _Clock extends CustomPainter {
     final spec = clockTheme(themeId, ClockThemeKind.analog);
     final o = size.center(Offset.zero), r = size.shortestSide * .46;
     canvas.drawCircle(o + const Offset(0, 4), r, Paint()..color = const Color(0x40915635)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawCircle(o, r, Paint()..shader = const RadialGradient(colors: [spec.face, spec.secondary]).createShader(Rect.fromCircle(center: o, radius: r)));
+    canvas.drawCircle(o, r, Paint()..shader = RadialGradient(colors: [spec.face, spec.secondary]).createShader(Rect.fromCircle(center: o, radius: r)));
     canvas.drawCircle(o, r, Paint()..color = spec.primary..style = PaintingStyle.stroke..strokeWidth = 6);
     for (var i = 0; i < 60; i++) {
       final angle = i * pi / 30;
