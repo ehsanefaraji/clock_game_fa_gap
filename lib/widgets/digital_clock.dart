@@ -30,7 +30,6 @@ class DigitalClock extends StatelessWidget {
   final bool editable;
   final double size;
   final Color accentColor;
-  final Color digitColor;
   final String themeId;
 
   @override
@@ -39,7 +38,7 @@ class DigitalClock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [spec.primary, spec.secondary, spec.primary],
@@ -75,6 +74,7 @@ class _DigitBox extends StatelessWidget {
   final VoidCallback? onUp, onDown;
   final double size;
   final Color accentColor;
+  final Color digitColor;
 
   @override
   Widget build(BuildContext context) {
