@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
-import '../models/player_progress.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
 
