@@ -117,8 +117,20 @@ class HomeScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('اعداد ساعت چه باشد؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28)),
-        content: const Text('برای ساعت عقربه‌ای می‌توانی اعداد را فارسی یا انگلیسی انتخاب کنی.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
+        title: const Text('✨ انتخاب عددهای ساعت ✨', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 29, fontWeight: FontWeight.w900, color: Color(0xFF49305F))),
+        content: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFFFF0B8), Color(0xFFFFD6E7)]),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFB77A38), width: 2),
+          ),
+          child: const Text(
+            'برای ساعت عقربه‌ای، شکل عددها را انتخاب کن!',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, height: 1.5, fontWeight: FontWeight.w900, color: Color(0xFF49305F)),
+          ),
+        ),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
           TextButton.icon(
@@ -129,8 +141,8 @@ class HomeScreen extends StatelessWidget {
               Navigator.pop(context);
               go(context, LevelScreen(task: task, kind: kind));
             },
-            icon: const Text('۱', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
+            icon: const Text('۱', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF49305F))),
+            label: const Text('فارسی ۱ ۲ ۳', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, fontFamily: 'Vazirmatn', color: Color(0xFF49305F))),
           ),
           TextButton.icon(
             onPressed: () {
