@@ -166,7 +166,8 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
     if (widget.answer == null) return;
     GameScope.of(context).audio.select();
     setState(() {
-      h1 = ((h1 + delta) % 2 + 2) % 2; // 0 یا ۱
+      h1 = ((h1 + delta) % 2 + 2) % 2; // ۰ یا ۱
+      h2 = 0;
       _clampHour();
     });
   }
@@ -277,10 +278,10 @@ class _Pairs extends StatelessWidget {
   const _Pairs({required this.children});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final width = c.maxWidth < 270 || MediaQuery.textScalerOf(context).scale(16) > 22 ? c.maxWidth : (c.maxWidth - 8) / 2;
-        return Wrap(spacing: 8, runSpacing: 8, children: [for (final child in children) SizedBox(width: width, child: child)]);
-      });
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final child in children) Padding(padding: const EdgeInsets.only(bottom: 8), child: child)],
+  );
 }
 
 class _Choice extends StatelessWidget {
