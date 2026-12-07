@@ -19,12 +19,17 @@ class ParentScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('نام کودک', style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
-              Text('نام فعلی: ${p.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('نام کودک', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink)),
+              Text('نام فعلی: ${p.name}', style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.bold, color: ink)),
               const SizedBox(height: 10),
               TextField(
                 controller: nameController,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, color: ink),
                 decoration: const InputDecoration(
+                  labelStyle: TextStyle(fontFamily: 'Vazirmatn', color: ink),
+                  hintStyle: TextStyle(fontFamily: 'Vazirmatn'),
                   labelText: 'نام جدید را وارد کنید',
                   border: OutlineInputBorder(),
                 ),
@@ -50,47 +55,6 @@ class ParentScreen extends StatelessWidget {
           ),
         ),
 
-        // ── رنگ موضوعی بازی ─────────────────────────────────
-        Card(
-          color: paper,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('رنگ بازی', style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
-              const Text('یک رنگ برای بازی‌ات انتخاب کن:', style: TextStyle(fontSize: 16)),
-              const SizedBox(height: 12),
-              Wrap(spacing: 12, runSpacing: 12, children: [
-                for (final palette in themePalettes)
-                  GestureDetector(
-                    onTap: () {
-                      g.audio.select();
-                      p.themeColor = palette.primary.value;
-                      g.save();
-                    },
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(colors: [palette.gradient1, palette.gradient2]),
-                        border: Border.all(
-                          color: p.themeColor == palette.primary.value ? ink : const Color(0xFFB38660),
-                          width: p.themeColor == palette.primary.value ? 4 : 2,
-                        ),
-                        boxShadow: [BoxShadow(color: palette.primary.withValues(alpha: .4), blurRadius: 8, offset: const Offset(0, 3))],
-                      ),
-                      child: p.themeColor == palette.primary.value
-                          ? const Icon(Icons.check_rounded, color: ink, size: 32)
-                          : Center(child: Container(width: 32, height: 32, decoration: BoxDecoration(shape: BoxShape.circle, color: palette.primary))),
-                    ),
-                  ),
-              ]),
-              const SizedBox(height: 8),
-              Text('انتخاب فعلی: ${themePalettes.where((t) => t.primary.value == p.themeColor).firstOrNull?.name ?? 'بنفش جادویی'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-            ]),
-          ),
-        ),
-
         // ── صداها ─────────────────────────────────────────────
         Card(
           color: paper,
@@ -104,30 +68,6 @@ class ParentScreen extends StatelessWidget {
               PlayButton('🔊 آزمایش صدای آفرین', () { if (p.effects) g.audio.correct(); }, color: const Color(0xFF55EFC4)),
               PlayButton('🔊 آزمایش صدای غلط', () { if (p.effects) g.audio.wrong(); }, color: const Color(0xFFEF476F)),
               PlayButton('🔊 آزمایش صدای انتخاب', () { if (p.effects) g.audio.select(); }, color: const Color(0xFFFFD166)),
-            ]),
-          ),
-        ),
-
-        // ── محدودیت روزانه ───────────────────────────────────
-        Card(
-          color: paper,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('محدودیت روزانه', style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
-              Text('زمان استفادهٔ امروز: ${fa(g.store.seconds ~/ 60)} دقیقه و ${fa(g.store.seconds % 60)} ثانیه', style: const TextStyle(fontSize: 16)),
-              DropdownButton<int>(
-                value: p.limit,
-                isExpanded: true,
-                items: [
-                  for (final t in [0, 5, 10, 15, 20, 30, 45, 60]) DropdownMenuItem(value: t, child: Text(t == 0 ? 'بدون محدودیت' : '${fa(t)} دقیقه')),
-                ],
-                onChanged: (t) {
-                  p.limit = t ?? 0;
-                  g.save();
-                  g.audio.music(p.music && !g.locked);
-                },
-              ),
             ]),
           ),
         ),
