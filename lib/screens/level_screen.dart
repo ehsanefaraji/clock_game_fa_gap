@@ -273,6 +273,14 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       // پایان نشست
       setState(() => sessionDone = true);
       if (scroll.hasClients) scroll.jumpTo(0);
+      // معیار ستاره: ۶ تا = یک ستاره، ۸ تا = دو ستاره، ۱۰ تا = سه ستاره.
+      // بهترین نتیجهٔ هر مرحله نگهداری می‌شود و با بازی مجدد کاهش نمی‌یابد.
+      final earnedStars = _correctInSession >= 10 ? 3 : (_correctInSession >= 8 ? 2 : (_correctInSession >= 6 ? 1 : 0));
+      final progressKey = '${widget.world}:${widget.level}';
+      if (earnedStars > (game.p.stars[progressKey] ?? 0)) {
+        game.p.stars[progressKey] = earnedStars;
+        game.save();
+      }
       if (game.p.effects) unawaited(game.audio.play('tada'));
       unawaited(game.say(_sessionEndMessage()));
     } else {
@@ -347,6 +355,25 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
                   const SizedBox(height: 10),
                   Text('نشست ${fa(_sessionCount)}: ${fa(_correctInSession)} از ${fa(_sessionSize)} درست', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   Text('کل پاسخ‌های درست: ${fa(_totalCorrect)}', style: const TextStyle(fontSize: 16)),
+                  const SizedBox(height: 8),
+                  const Text('معیار دریافت ستاره در هر نشست:', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 17, fontWeight: FontWeight.w900, color: ink)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: const [
+                      _StarRule(stars: '⭐', label: '۶ تا ۷ پاسخ درست'),
+                      _StarRule(stars: '⭐⭐', label: '۸ تا ۹ پاسخ درست'),
+                      _StarRule(stars: '⭐⭐⭐', label: '۱۰ پاسخ درست'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _correctInSession >= 10 ? '🎉 سه ستاره گرفتی!' : _correctInSession >= 8 ? '🌟 دو ستاره گرفتی!' : _correctInSession >= 6 ? '⭐ یک ستاره گرفتی!' : 'این بار ستاره‌ای نگرفتی؛ با ۶ پاسخ درست می‌توانی ستاره بگیری!',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF7A4B00)),
+                  ),
                   Text('بهترین زنجیرهٔ این بازی: ${fa(_bestStreakThisRun)} درست پشت سر هم 🔥', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 14),
                   PlayButton('🎮 نشست بعدی', _onNextSession, color: const Color(0xFF55EFC4)),
@@ -416,4 +443,24 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       ]),
     );
   }
+}
+
+
+class _StarRule extends StatelessWidget {
+  const _StarRule({required this.stars, required this.label});
+  final String stars;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF0C2),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFB47E50)),
+    ),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Text(stars, style: const TextStyle(fontSize: 22)),
+      Text(label, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 13, fontWeight: FontWeight.bold, color: ink)),
+    ]),
+  );
 }
