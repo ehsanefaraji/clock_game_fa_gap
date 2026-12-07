@@ -66,7 +66,7 @@ class HomeScreen extends StatelessWidget {
         _SectionCard(
           icon: Icons.settings_rounded,
           title: 'تنظیمات',
-          subtitle: 'نام تو، رنگ بازی و صداها',
+          subtitle: 'نام تو و صداها',
           color: const Color(0xFFFFEDC8),
           onTap: () => go(context, const ParentScreen()),
         ),
