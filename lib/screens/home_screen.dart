@@ -4,6 +4,7 @@ import '../models/question.dart';
 import '../theme/app_theme.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
+import 'shop_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -36,13 +37,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 // ── نمایش ستاره‌های بزرگ ──────────────────────────────
-                _StarCounter(count: g.p.total, bestStreak: g.p.bestStreak),
+                InkWell(borderRadius: BorderRadius.circular(22), onTap: () => _showStarInfo(context), child: _StarCounter(count: g.p.total, bestStreak: g.p.bestStreak)),
               ]),
             ),
           ]),
         ),
-
-        const Text('کجا برویم؟', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', color: ink, fontSize: 32)),
 
         // بخش ۱: خواندن ساعت
         _SectionCard(
@@ -74,6 +73,21 @@ class HomeScreen extends StatelessWidget {
         // نقشهٔ دنیاها و فروشگاه مخفی شدند
       ]),
     );
+  }
+
+  void _showStarInfo(BuildContext context) {
+    showDialog(context:context,builder:(dialogContext)=>AlertDialog(
+      backgroundColor:const Color(0xFFFFF3D7),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(26)),
+      title:const Text('ستاره‌های جادویی تو! ⭐',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF49305F),fontWeight:FontWeight.w900)),
+      content:const Text('هر بار که یک سؤال را درست جواب بدهی، یک ستاره می‌گیری! با ستاره‌ها می‌توانی ساعت‌های تازه و بامزه بخری و ظاهر ساعتت را عوض کنی. آفرین قهرمان!',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF49305F),fontSize:18,fontWeight:FontWeight.bold,height:1.6)),
+      actionsAlignment:MainAxisAlignment.center,
+      actions:[FilledButton.icon(
+        style:FilledButton.styleFrom(backgroundColor:const Color(0xFF6C5CE7),foregroundColor:Colors.white),
+        onPressed:(){Navigator.pop(dialogContext);go(context,const ShopScreen());},
+        icon:const Icon(Icons.storefront_rounded),label:const Text('بریم فروشگاه ساعت‌ها!'),
+      )],
+    ));
   }
 
   void _showReadMenu(BuildContext context, GameData g) {
