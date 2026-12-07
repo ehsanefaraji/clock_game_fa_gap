@@ -435,22 +435,3 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   }
 }
 
-
-class _StarRule extends StatelessWidget {
-  const _StarRule({required this.stars, required this.label});
-  final String stars;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: BoxDecoration(
-      color: const Color(0xFFFFF0C2),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFB47E50)),
-    ),
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(stars, style: const TextStyle(fontSize: 22)),
-      Text(label, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 13, fontWeight: FontWeight.bold, color: ink)),
-    ]),
-  );
-}
