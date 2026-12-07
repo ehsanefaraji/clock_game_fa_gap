@@ -13,7 +13,7 @@ class ClockThemeSpec {
   final Color primary, secondary, face, ink;
   final bool free;
   final String? assetPath;
-  int get price => free ? 0 : 20;
+  int get price => free ? 0 : 5;
 }
 
 const clockThemes = <ClockThemeSpec>[

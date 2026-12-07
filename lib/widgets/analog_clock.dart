@@ -118,11 +118,11 @@ class _AnalogClockState extends State<AnalogClock> {
                   onPanCancel: editable ? () => stop(commit: false) : null,
                   child: SizedBox.square(
                     dimension: side,
-                    child: Stack(children: [
+                    child: Stack(clipBehavior: Clip.none, children: [
                       Positioned.fill(child: CustomPaint(
                         painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
                       )),
-                      Positioned(top: side * .035, right: side * .035, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .19))),
+                      Positioned(top: -side * .19, right: side * .39, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .22))),
                     ]),
                   ),
                 ),

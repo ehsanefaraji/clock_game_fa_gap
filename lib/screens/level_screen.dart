@@ -38,7 +38,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   static const int _sessionSize = 10;
   int _indexInSession = 0;
   int _correctInSession = 0;
-  int _sessionCount = 1;
   int _totalCorrect = 0;
   int _streak = 0; // زنجیرهٔ پاسخ‌های درست پشت سر هم
   int _bestStreakThisRun = 0;
@@ -46,7 +45,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   Question q = Question(answer: 0, task: Task.read, kind: ClockKind.analogFive, options: const []);
   bool won = false;
   bool wrong = false;
-  bool sessionDone = false;
   bool _popupShowing = false;
 
   String get title {
@@ -148,16 +146,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       'ببین $userName، عقربه‌ها رو دوباره نگاه کن.',
     ];
     return messages[_totalCorrect % messages.length];
-  }
-
-  String _sessionEndMessage() {
-    if (_correctInSession == _sessionSize) {
-      return '$userName، توپ بود! همهٔ $_sessionSize تا رو درست زدی! 🏆';
-    }
-    if (_correctInSession >= 8) {
-      return '$userName، $_correctInSession از $_sessionSize! تقریباً کامل! ⭐';
-    }
-    return '$userName، $_correctInSession از $_sessionSize درست. آفرین! 🎉';
   }
 
   String _feedback(int t) {
@@ -272,31 +260,31 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     );
   }
 
-  /// ادامه: سؤال بعدی یا پایان نشست
+  /// ادامهٔ پیوستهٔ تمرین؛ پس از هر ۱۰ سؤال بدون نمایش پیام نشست، دور تازه آغاز می‌شود.
   void _onContinue() {
     if (_indexInSession + 1 >= _sessionSize) {
-      // پایان نشست
-      setState(() => sessionDone = true);
-      if (scroll.hasClients) scroll.jumpTo(0);
-      // معیار ستاره: ۶ تا = یک ستاره، ۸ تا = دو ستاره، ۱۰ تا = سه ستاره.
-      // بهترین نتیجهٔ هر مرحله نگهداری می‌شود و با بازی مجدد کاهش نمی‌یابد.
       final earnedStars = _correctInSession.clamp(0, 3);
       final progressKey = '${widget.world}:${widget.level}';
       if (earnedStars > (game.p.stars[progressKey] ?? 0)) {
         game.p.stars[progressKey] = earnedStars;
         game.save();
       }
+      setState(() {
+        _indexInSession = 0;
+        _correctInSession = 0;
+        won = false;
+        wrong = false;
+      });
       if (game.p.effects) unawaited(game.audio.play('tada'));
-      unawaited(game.say(_sessionEndMessage()));
     } else {
       setState(() {
         _indexInSession++;
         won = false;
         wrong = false;
       });
-      if (scroll.hasClients) scroll.jumpTo(0);
-      _newQuestion(previous: q.answer);
     }
+    if (scroll.hasClients) scroll.jumpTo(0);
+    _newQuestion(previous: q.answer);
   }
 
   /// دوباره امتحان کن: همان سؤال باقی بماند
@@ -318,18 +306,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     _newQuestion(previous: q.answer);
   }
 
-  /// نشست بعدی
-  void _onNextSession() {
-    game.audio.select();
-    setState(() {
-      _indexInSession = 0;
-      _correctInSession = 0;
-      _sessionCount++;
-      sessionDone = false;
-    });
-    _newQuestion(previous: -1);
-  }
-
   int themeColor() => game.p.themeColor;
 
   @override
@@ -342,39 +318,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     if (game.locked) {
       return Sky(title: title, child: const Pad(children: [Text('زمان بازی امروز تمام شد. فردا دوباره می‌بینمت!')]));
-    }
-
-    // پایان نشست
-    if (sessionDone) {
-      return Sky(
-        title: title,
-        child: Stack(children: [
-          Pad(children: [
-            Owl(size: 160, mood: OwlMood.celebrating, wearing: game.p.wearing),
-            Card(
-              color: paper,
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(children: [
-                  Text(_sessionEndMessage(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
-                  const SizedBox(height: 10),
-                  Text('نشست ${fa(_sessionCount)}: ${fa(_correctInSession)} از ${fa(_sessionSize)} درست', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text('کل پاسخ‌های درست: ${fa(_totalCorrect)}', style: const TextStyle(fontSize: 16)),
-                  const SizedBox(height: 8),
-                  const Text('با هر پاسخ صحیح، یک ستاره به کیف ستاره‌هایت اضافه می‌شود! ⭐', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.w900, color: ink)),
-                  const SizedBox(height: 8),
-                  Text('این نشست ${fa(_correctInSession)} ستاره برایت آورد!', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF7A4B00))),
-                  Text('بهترین زنجیرهٔ این بازی: ${fa(_bestStreakThisRun)} درست پشت سر هم 🔥', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 14),
-                  PlayButton('🎮 نشست بعدی', _onNextSession, color: const Color(0xFF55EFC4)),
-                  PlayButton('🗺️ بازگشت به صفحهٔ اصلی', () => Navigator.of(context).popUntil((r) => r.isFirst), color: const Color(0xFFFFC76C)),
-                ]),
-              ),
-            ),
-          ]),
-          if (!MediaQuery.of(context).disableAnimations) const Positioned.fill(child: IgnorePointer(child: ConfettiOverlay())),
-        ]),
-      );
     }
 
     return Sky(

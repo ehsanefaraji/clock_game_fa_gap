@@ -22,7 +22,7 @@ class ShopScreen extends StatelessWidget {
           Text('${fa(p.balance)} ستاره در کیف تو',style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:ink)),
         ]),
       ),
-      const Text('هر ساعت تازه فقط ۲۰ ستاره است. ساعت‌های خریداری‌شده را هر وقت خواستی انتخاب کن!',textAlign:TextAlign.center,style:TextStyle(color:ink,fontWeight:FontWeight.bold,fontSize:17)),
+      const Text('هر ساعت تازه فقط ۵ ستاره است. ساعت‌های خریداری‌شده را هر وقت خواستی انتخاب کن!',textAlign:TextAlign.center,style:TextStyle(color:ink,fontWeight:FontWeight.bold,fontSize:17)),
       _section(context,g,ClockThemeKind.analog,'ساعت‌های عقربه‌ای'),
       _section(context,g,ClockThemeKind.digital,'ساعت‌های دیجیتال'),
     ]));
@@ -43,7 +43,7 @@ class ShopScreen extends StatelessWidget {
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(t.name,style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:t.ink)),
-              Text(t.free?'رایگان • پوسته پیش‌فرض':p.ownedClockThemes.contains(t.id)?'خریداری‌شده':'۲۰ ستاره',style:TextStyle(fontSize:14,color:t.ink,fontWeight:FontWeight.bold)),
+              Text(t.free?'رایگان • پوسته پیش‌فرض':p.ownedClockThemes.contains(t.id)?'خریداری‌شده':'۵ ستاره',style:TextStyle(fontSize:14,color:t.ink,fontWeight:FontWeight.bold)),
             ])),
             SizedBox(width:104,child:FilledButton(
               style:FilledButton.styleFrom(backgroundColor:t.primary,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(horizontal:6,vertical:10)),
@@ -51,7 +51,7 @@ class ShopScreen extends StatelessWidget {
                 final owned=p.ownedClockThemes.contains(t.id);
                 if(!owned){
                   if(p.balance<t.price){
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('هنوز ستاره‌هات به ۲۰ تا نرسیده! چند تمرین دیگه انجام بده 🌟')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('هنوز ستاره‌هات به ۵ تا نرسیده! چند تمرین دیگه انجام بده 🌟')));
                     return;
                   }
                   p.starWallet-=t.price;

@@ -212,22 +212,6 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
     final g = GameScope.of(context);
     final on = widget.answer != null;
     return _Panel(child: Column(children: [
-      // متن فارسی ساعت هدف
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFEBC0),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFBE874A), width: 2),
-        ),
-        child: Column(children: [
-          const Text('ساعت را تنظیم کن تا بشود:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 8),
-          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, fontWeight: FontWeight.w800, color: ink, height: 1.5)),
-        ]),
-      ),
-      const SizedBox(height: 14),
       // ساعت دیجیتال قابل تنظیم - هر رقم فلش مستقل دارد
       DigitalClock(
         h1: h1, h2: h2, m1: m1, m2: m2,
