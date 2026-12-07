@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../main.dart';
 import '../models/clock_theme.dart';
 import '../models/question.dart';
@@ -38,7 +39,7 @@ class ShopScreen extends StatelessWidget {
           padding:const EdgeInsets.all(12),
           decoration:BoxDecoration(color:t.face,borderRadius:BorderRadius.circular(20),border:Border.all(color:t.primary,width:2)),
           child:Row(children:[
-            Container(width:64,height:64,decoration:BoxDecoration(color:t.primary,borderRadius:BorderRadius.circular(18)),alignment:Alignment.center,child:Text(t.emoji,style:const TextStyle(fontSize:36))),
+            Container(width:64,height:64,decoration:BoxDecoration(color:t.primary,borderRadius:BorderRadius.circular(18)),alignment:Alignment.center,child:t.assetPath != null ? SvgPicture.asset(t.assetPath!,width:60,height:60) : Text(t.emoji,style:const TextStyle(fontSize:36))),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(t.name,style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:t.ink)),
