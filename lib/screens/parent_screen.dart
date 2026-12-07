@@ -61,7 +61,7 @@ class ParentScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('صداها', style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
+              const Text('صداها', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink)),
               SwitchListTile(title: const Text('موسیقی پس‌زمینه', style: TextStyle(fontSize: 18)), value: p.music, onChanged: (v) { p.music = v; g.save(); g.audio.music(v && !g.locked); }),
               SwitchListTile(title: const Text('صداهای بازی (افرین/غلط/انتخاب)', style: TextStyle(fontSize: 18)), value: p.effects, onChanged: (v) { p.effects = v; g.save(); }),
               const SizedBox(height: 8),
@@ -78,9 +78,9 @@ class ParentScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('پیشرفت', style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ink)),
-              Text('کل ستاره‌ها: ${fa(p.total)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text('بهترین زنجیرهٔ درست: ${fa(p.bestStreak)} 🔥', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('پیشرفت', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 28, color: ink)),
+              Text('کل ستاره‌ها: ${fa(p.total)}', style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.bold, color: ink)),
+              Text('بهترین زنجیرهٔ درست: ${fa(p.bestStreak)} 🔥', style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.bold, color: ink)),
             ]),
           ),
         ),
