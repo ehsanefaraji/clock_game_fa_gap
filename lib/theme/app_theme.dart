@@ -44,14 +44,14 @@ ThemeData theme({int themeColorValue = 0xFF6C5CE7}) {
     textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink).copyWith(
       bodyMedium: const TextStyle(fontSize: 20, height: 1.5, fontWeight: FontWeight.w500),
       bodyLarge: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w500),
-      titleLarge: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, height: 1.4, fontFamily: 'Lalezar'),
-      titleMedium: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.4, fontFamily: 'Lalezar'),
+      titleLarge: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, height: 1.5, fontFamily: 'Vazirmatn'),
+      titleMedium: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.5, fontFamily: 'Vazirmatn'),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFFFFF3D7),
       foregroundColor: ink,
       centerTitle: true,
-      titleTextStyle: TextStyle(fontFamily: 'Lalezar', color: ink, fontSize: 30),
+      titleTextStyle: TextStyle(fontFamily: 'Vazirmatn', color: ink, fontSize: 24, fontWeight: FontWeight.w800),
     ),
   );
 }
