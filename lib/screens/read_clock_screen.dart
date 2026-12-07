@@ -171,7 +171,6 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
     setState(() {
       h1 = ((h1 + delta) % 2 + 2) % 2; // ۰ یا ۱
       h2 = 0;
-      _clampHour();
     });
   }
 
