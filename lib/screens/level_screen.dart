@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../main.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
@@ -34,6 +35,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   late GameData game;
   late final Random rng = Random();
   final scroll = ScrollController();
+  final AudioPlayer _questionAudio = AudioPlayer();
 
   static const int _sessionSize = 10;
   int _indexInSession = 0;
@@ -62,6 +64,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    _questionAudio.setReleaseMode(ReleaseMode.stop);
     game = GameScope.read(context);
     _newQuestion(previous: -1);
   }
@@ -306,10 +309,30 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     _newQuestion(previous: q.answer);
   }
 
+  Future<void> _playQuestionTime() async {
+    // فایل‌ها بر اساس ساعت ۱۲ ساعته نام‌گذاری شده‌اند: 01..12 و دقیقهٔ 00..59.
+    final totalMinutes = q.answer % (12 * 60);
+    final rawHour = totalMinutes ~/ 60;
+    final hour12 = rawHour == 0 ? 12 : rawHour;
+    final minute = totalMinutes % 60;
+    final fileName = '${hour12.toString().padLeft(2, '0')}${minute.toString().padLeft(2, '0')}.mp3';
+    try {
+      await _questionAudio.stop();
+      await _questionAudio.play(AssetSource('audio/clock/$fileName'));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('فایل صوتی این ساعت در دسترس نیست.')),
+      );
+    }
+  }
+
   int themeColor() => game.p.themeColor;
 
   @override
   void dispose() {
+    _questionAudio.stop();
+    _questionAudio.dispose();
     scroll.dispose();
     super.dispose();
   }
@@ -345,10 +368,27 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: const Color(0xFFBE874A)),
                   ),
-                  child: Text(
-                    q.prompt,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, color: ink, fontWeight: FontWeight.w800, height: 1.5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          q.prompt,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, color: ink, fontWeight: FontWeight.w800, height: 1.5),
+                        ),
+                      ),
+                      if (q.task == Task.set)
+                        IconButton(
+                          tooltip: 'شنیدن ساعت سؤال',
+                          onPressed: _playQuestionTime,
+                          icon: const Icon(Icons.volume_up_rounded, size: 30, color: Color(0xFF7542A5)),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFEAD9FF),
+                            minimumSize: const Size(48, 48),
+                          ),
+                        ),
+                    ],
                   ),
                 )
               ),
