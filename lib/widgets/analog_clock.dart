@@ -5,7 +5,6 @@ import '../models/question.dart';
 import '../models/clock_theme.dart';
 import '../theme/app_theme.dart';
 
-const _hourInk = Color(0xFF16748B);
 const _minuteInk = Color(0xFFB9541C);
 
 class AnalogClock extends StatefulWidget {

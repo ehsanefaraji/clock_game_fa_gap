@@ -45,7 +45,7 @@ class _ParentScreenState extends State<ParentScreen> {
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
                 style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, color: ink),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelStyle: TextStyle(fontFamily: 'Vazirmatn', color: ink),
                   hintStyle: TextStyle(fontFamily: 'Vazirmatn'),
                   labelText: 'نام جدید را وارد کنید',
