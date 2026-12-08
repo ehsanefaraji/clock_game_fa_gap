@@ -1,9 +1,10 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../models/question.dart';
+import '../models/clock_theme.dart';
 import '../theme/app_theme.dart';
 
-const _hourInk = Color(0xFF16748B);
 const _minuteInk = Color(0xFFB9541C);
 
 class AnalogClock extends StatefulWidget {
@@ -17,6 +18,7 @@ class AnalogClock extends StatefulWidget {
     this.magnify = true,
     this.exact = false,
     this.onMinuteChange,
+    this.themeId = 'analog_classic',
   });
   final int time;
   final bool reveal;
@@ -26,6 +28,7 @@ class AnalogClock extends StatefulWidget {
   final ValueChanged<int>? edit;
   final VoidCallback? editEnd;
   final ValueChanged<int>? onMinuteChange; // هنگام تغییر دقیقه (برای صدای تیک)
+  final String themeId;
   @override
   State<AnalogClock> createState() => _AnalogClockState();
 }
@@ -39,11 +42,13 @@ class _AnalogClockState extends State<AnalogClock> {
     final r = side * .46;
     if (v.distance < 12) return;
     if (start) {
+      hour = null;
       Offset tip(double turn, double length) =>
           Offset(sin(turn * 2 * pi), -cos(turn * 2 * pi)) * r * length;
       final h = (v - tip(widget.time / 720, .46)).distance;
       final m = (v - tip(widget.time / 60, .72)).distance;
-      hour = min(h, m) < r * .20 ? h < m : v.distance < r * .58;
+      final selected = min(h, m) < r * .20 ? h < m : v.distance < r * .58;
+      setState(() => hour = selected);
     }
     final isHour = hour;
     if (isHour == null) return;
@@ -112,9 +117,12 @@ class _AnalogClockState extends State<AnalogClock> {
                   onPanCancel: editable ? () => stop(commit: false) : null,
                   child: SizedBox.square(
                     dimension: side,
-                    child: CustomPaint(
-                      painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers),
-                    ),
+                    child: Stack(clipBehavior: Clip.none, children: [
+                      Positioned.fill(child: CustomPaint(
+                        painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
+                      )),
+                      Positioned(top: -side * .19, right: side * .39, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .22))),
+                    ]),
                   ),
                 ),
               ),
@@ -128,15 +136,6 @@ class _AnalogClockState extends State<AnalogClock> {
                     persian: widget.persianNumbers,
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          const Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 14,
-            children: [
-              Text('━ ساعت‌شمار', style: TextStyle(color: _hourInk, fontSize: 14, fontWeight: FontWeight.bold)),
-              Text('─ دقیقه‌شمار', style: TextStyle(color: _minuteInk, fontSize: 14, fontWeight: FontWeight.bold)),
             ],
           ),
         ]);
@@ -190,25 +189,27 @@ class _MinuteMagnifier extends StatelessWidget {
 }
 
 class _Clock extends CustomPainter {
-  _Clock(this.time, this.tickMinute, this.hour, this.persianNumbers);
+  _Clock(this.time, this.tickMinute, this.hour, this.persianNumbers, this.themeId);
   final int time;
   final int? tickMinute; // دقیقهٔ فعلی هنگام کشیدن (۰..۵۹)
   final bool? hour;
   final bool persianNumbers;
+  final String themeId;
   @override
   void paint(Canvas canvas, Size size) {
+    final spec = clockTheme(themeId, ClockThemeKind.analog);
     final o = size.center(Offset.zero), r = size.shortestSide * .46;
     canvas.drawCircle(o + const Offset(0, 4), r, Paint()..color = const Color(0x40915635)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    canvas.drawCircle(o, r, Paint()..shader = const RadialGradient(colors: [Color(0xFFFFFDF6), Color(0xFFFFEAC5)]).createShader(Rect.fromCircle(center: o, radius: r)));
-    canvas.drawCircle(o, r, Paint()..color = const Color(0xFFBD7C42)..style = PaintingStyle.stroke..strokeWidth = 6);
+    canvas.drawCircle(o, r, Paint()..shader = RadialGradient(colors: [spec.face, spec.secondary]).createShader(Rect.fromCircle(center: o, radius: r)));
+    canvas.drawCircle(o, r, Paint()..color = spec.primary..style = PaintingStyle.stroke..strokeWidth = 6);
     for (var i = 0; i < 60; i++) {
       final angle = i * pi / 30;
       final dir = Offset(sin(angle), -cos(angle));
       final major = i % 5 == 0;
       final active = tickMinute != null && tickMinute == i;
-      final accent = hour == true ? _hourInk : _minuteInk;
+      final accent = hour == true ? spec.primary : spec.secondary;
       if (active) canvas.drawCircle(o + dir * r * .72, r * .13, Paint()..color = accent.withValues(alpha: .18));
-      canvas.drawLine(o + dir * r * .92, o + dir * r * (major ? .84 : .89), Paint()..color = (active ? accent : major ? ink : const Color(0xFFAF7854))..strokeWidth = (major ? 3 : 1.2)..strokeCap = StrokeCap.round);
+      canvas.drawLine(o + dir * r * .92, o + dir * r * (major ? .84 : .89), Paint()..color = (active ? accent : major ? spec.ink : spec.primary)..strokeWidth = (major ? 3 : 1.2)..strokeCap = StrokeCap.round);
       if (major) {
         final numText = i == 0 ? 12 : i ~/ 5;
         final text = persianNumbers ? fa(numText) : '$numText';
@@ -220,7 +221,7 @@ class _Clock extends CustomPainter {
               fontFamily: 'Lalezar',
               fontWeight: FontWeight.bold,
               fontSize: r * .20,
-              color: ink,
+              color: spec.ink,
             ),
           ),
           textDirection: direction,
@@ -232,12 +233,25 @@ class _Clock extends CustomPainter {
       final a = turn * pi * 2;
       canvas.drawLine(o, o + Offset(sin(a), -cos(a)) * r * length, Paint()..color = color..strokeWidth = r * width..strokeCap = StrokeCap.round);
     }
-    hand(time / 720, .46, .105, _hourInk);
-    hand(time / 60, .72, .045, _minuteInk);
-    canvas.drawCircle(o, r * .06, Paint()..color = ink);
+    hand(time / 720, .46, .105, spec.primary);
+    hand(time / 60, .72, .045, spec.secondary);
+    canvas.drawCircle(o, r * .06, Paint()..color = spec.ink);
     canvas.drawCircle(o, r * .025, Paint()..color = paper);
   }
   @override
   bool shouldRepaint(covariant _Clock old) =>
-      old.time != time || old.tickMinute != tickMinute || old.hour != hour || old.persianNumbers != persianNumbers;
+      old.time != time || old.tickMinute != tickMinute || old.hour != hour || old.persianNumbers != persianNumbers || old.themeId != themeId;
+}
+
+class _ClockMascot extends StatelessWidget {
+  const _ClockMascot({required this.theme, required this.size});
+  final ClockThemeSpec theme;
+  final double size;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size, height: size,
+    child: theme.assetPath != null
+      ? SvgPicture.asset(theme.assetPath!, fit: BoxFit.contain)
+      : Center(child: Text(theme.emoji, style: TextStyle(fontSize: size * .62))),
+  );
 }

@@ -15,9 +15,10 @@ class ReadClockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final persian = GameScope.of(context).p.numbersPersian;
+    final g = GameScope.of(context);
+    final persian = g.p.numbersPersian;
     return _Panel(child: Column(children: [
-      AnalogClock(time: q.answer, reveal: true, persianNumbers: persian, magnify: false),
+      AnalogClock(time: q.answer, reveal: true, persianNumbers: persian, magnify: false, themeId: g.p.analogClockTheme),
       const SizedBox(height: 12),
       _Pairs(children: [
         for (final t in q.options)
@@ -65,25 +66,12 @@ class _SetClockScreenState extends State<SetClockScreen> {
         persianNumbers: persian,
         magnify: true,
         exact: widget.q.kind == ClockKind.analogExact,
+        themeId: g.p.analogClockTheme,
         edit: on ? (next) => update(next) : null,
         onMinuteChange: on ? (minute) => g.audio.tick(minute) : null,
       ),
-      const SizedBox(height: 8),
-      Text(
-        digitalEn(t),
-        textDirection: TextDirection.ltr,
-        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: ink, fontFamily: 'Lalezar'),
-      ),
-      const SizedBox(height: 4),
-      const Text('عقربه را بکش یا از دکمه‌ها کمک بگیر، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-      const SizedBox(height: 8),
-      _Pairs(children: [
-        _Choice('یک ساعت جلو', on ? () { g.audio.select(); update(t + 60); } : null),
-        _Choice('۵ دقیقه جلو', on ? () { g.audio.select(); update(t + 5); } : null),
-        _Choice('یک ساعت عقب', on ? () { g.audio.select(); update(t - 60); } : null),
-        _Choice('۵ دقیقه عقب', on ? () { g.audio.select(); update(t - 5); } : null),
-      ]),
-      const SizedBox(height: 10),
+      // فضای خالی زیر ساعت؛ هیچ متن یا راهنمایی میان ساعت و دکمه قرار نمی‌گیرد.
+      const SizedBox(height: 22),
       // دکمهٔ بررسی
       SizedBox(
         width: double.infinity,
@@ -107,6 +95,7 @@ class DigitalReadClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final g = GameScope.of(context);
     final h = (q.answer ~/ 60) % 12; // 0..11
     final m = q.answer % 60; // 0..59
     final hh = h == 0 ? 12 : h; // 1..12
@@ -115,10 +104,7 @@ class DigitalReadClock extends StatelessWidget {
     final m1 = m ~/ 10; // 0..5
     final m2 = m % 10; // 0..9
     return _Panel(child: Column(children: [
-      DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0),
-      const SizedBox(height: 14),
-      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar')),
-      const SizedBox(height: 10),
+      DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0, themeId: g.p.digitalClockTheme),
       _Pairs(children: [
         for (final t in q.options)
           _Choice(words(t), answer == null ? null : () => answer?.call(t), correct: answer == null && t == q.answer),
@@ -172,8 +158,8 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
     if (widget.answer == null) return;
     GameScope.of(context).audio.select();
     setState(() {
-      h1 = ((h1 + delta) % 2 + 2) % 2; // 0 یا ۱
-      _clampHour();
+      h1 = ((h1 + delta) % 2 + 2) % 2; // ۰ یا ۱
+      h2 = 0;
     });
   }
 
@@ -212,29 +198,15 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
 
   @override
   Widget build(BuildContext context) {
+    final g = GameScope.of(context);
     final on = widget.answer != null;
     return _Panel(child: Column(children: [
-      // متن فارسی ساعت هدف
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFEBC0),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFBE874A), width: 2),
-        ),
-        child: Column(children: [
-          const Text('ساعت را تنظیم کن تا بشود:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 8),
-          Text(words(widget.q.answer), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, fontWeight: FontWeight.bold, color: ink, height: 1.4)),
-        ]),
-      ),
-      const SizedBox(height: 14),
       // ساعت دیجیتال قابل تنظیم - هر رقم فلش مستقل دارد
       DigitalClock(
         h1: h1, h2: h2, m1: m1, m2: m2,
         editable: on,
         size: 1.0,
+        themeId: g.p.digitalClockTheme,
         onH1Up: on ? () => _changeH1(1) : null,
         onH1Down: on ? () => _changeH1(-1) : null,
         onH2Up: on ? () => _changeH2(1) : null,
@@ -244,8 +216,6 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
         onM2Up: on ? () => _changeM2(1) : null,
         onM2Down: on ? () => _changeM2(-1) : null,
       ),
-      const SizedBox(height: 10),
-      const Text('با فلش‌های ▲▼ هر رقم را جداگانه تنظیم کن، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       const SizedBox(height: 12),
       // دکمهٔ بررسی
       SizedBox(
@@ -283,10 +253,10 @@ class _Pairs extends StatelessWidget {
   const _Pairs({required this.children});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final width = c.maxWidth < 270 || MediaQuery.textScalerOf(context).scale(16) > 22 ? c.maxWidth : (c.maxWidth - 8) / 2;
-        return Wrap(spacing: 8, runSpacing: 8, children: [for (final child in children) SizedBox(width: width, child: child)]);
-      });
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final child in children) Padding(padding: const EdgeInsets.only(bottom: 8), child: child)],
+  );
 }
 
 class _Choice extends StatelessWidget {
@@ -307,7 +277,7 @@ class _Choice extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.3)),
+      child: Text(correct ? '✓ $label' : label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.3)),
     );
   }
 }

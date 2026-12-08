@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../main.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
@@ -34,11 +35,11 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   late GameData game;
   late final Random rng = Random();
   final scroll = ScrollController();
+  final AudioPlayer _questionAudio = AudioPlayer();
 
   static const int _sessionSize = 10;
   int _indexInSession = 0;
   int _correctInSession = 0;
-  int _sessionCount = 1;
   int _totalCorrect = 0;
   int _streak = 0; // زنجیرهٔ پاسخ‌های درست پشت سر هم
   int _bestStreakThisRun = 0;
@@ -46,7 +47,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   Question q = Question(answer: 0, task: Task.read, kind: ClockKind.analogFive, options: const []);
   bool won = false;
   bool wrong = false;
-  bool sessionDone = false;
   bool _popupShowing = false;
 
   String get title {
@@ -64,6 +64,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    _questionAudio.setReleaseMode(ReleaseMode.stop);
     game = GameScope.read(context);
     _newQuestion(previous: -1);
   }
@@ -91,6 +92,9 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     if (right) {
       _totalCorrect++;
       _correctInSession++;
+      // هر پاسخ صحیح دقیقاً یک ستاره به کیف پول اضافه می‌کند.
+      game.p.starWallet++;
+      game.save();
       _streak++;
       if (_streak > _bestStreakThisRun) _bestStreakThisRun = _streak;
       if (_streak > game.p.bestStreak) {
@@ -147,16 +151,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     return messages[_totalCorrect % messages.length];
   }
 
-  String _sessionEndMessage() {
-    if (_correctInSession == _sessionSize) {
-      return '$userName، توپ بود! همهٔ $_sessionSize تا رو درست زدی! 🏆';
-    }
-    if (_correctInSession >= 8) {
-      return '$userName، $_correctInSession از $_sessionSize! تقریباً کامل! ⭐';
-    }
-    return '$userName، $_correctInSession از $_sessionSize درست. آفرین! 🎉';
-  }
-
   String _feedback(int t) {
     if (widget.kind == ClockKind.digital) {
       if (t ~/ 60 == q.answer ~/ 60) return 'ساعت درست بود، ولی دقیقه‌ها رو دوباره نگاه کن.';
@@ -180,12 +174,13 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text('🎉 آفرین!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 32, color: Color(themeColor()))),
+        title: Text('🎉 آفرین!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 32, color: Color(themeColor()))),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Owl(size: 120, mood: OwlMood.celebrating, wearing: game.p.wearing),
           const SizedBox(height: 12),
-          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
           if (_streak >= 2) ...[
             const SizedBox(height: 8),
             Container(
@@ -204,7 +199,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
               _onContinue();
             },
             icon: const Icon(Icons.play_arrow_rounded, color: Color(0xFF06D6A0)),
-            label: const Text('ادامه', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFF06D6A0))),
+            label: const Text('ادامه', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', color: Color(0xFF06D6A0))),
           ),
           TextButton.icon(
             onPressed: () {
@@ -213,7 +208,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.home_rounded, color: Color(0xFFFFC76C)),
-            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFFFFC76C))),
+            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', color: Color(0xFFFFC76C))),
           ),
         ],
       ),
@@ -229,12 +224,13 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text('🤔 نزدیک بود!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 30, color: const Color(0xFFEF476F))),
+        title: Text('🤔 نزدیک بود!', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 30, color: const Color(0xFFEF476F))),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Owl(size: 120, mood: OwlMood.encouraging, wearing: game.p.wearing),
           const SizedBox(height: 12),
-          Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
+          Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', height: 1.4)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(10),
@@ -251,7 +247,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
               _onRetry();
             },
             icon: const Icon(Icons.refresh_rounded, color: Color(0xFF06D6A0)),
-            label: const Text('دوباره امتحان کن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFF06D6A0))),
+            label: const Text('دوباره امتحان کن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', color: Color(0xFF06D6A0))),
           ),
           TextButton.icon(
             onPressed: () {
@@ -260,30 +256,38 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.home_rounded, color: Color(0xFFFFC76C)),
-            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', color: Color(0xFFFFC76C))),
+            label: const Text('صفحهٔ اصلی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn', color: Color(0xFFFFC76C))),
           ),
         ],
       ),
     );
   }
 
-  /// ادامه: سؤال بعدی یا پایان نشست
+  /// ادامهٔ پیوستهٔ تمرین؛ پس از هر ۱۰ سؤال بدون نمایش پیام نشست، دور تازه آغاز می‌شود.
   void _onContinue() {
     if (_indexInSession + 1 >= _sessionSize) {
-      // پایان نشست
-      setState(() => sessionDone = true);
-      if (scroll.hasClients) scroll.jumpTo(0);
+      final earnedStars = _correctInSession.clamp(0, 3);
+      final progressKey = '${widget.world}:${widget.level}';
+      if (earnedStars > (game.p.stars[progressKey] ?? 0)) {
+        game.p.stars[progressKey] = earnedStars;
+        game.save();
+      }
+      setState(() {
+        _indexInSession = 0;
+        _correctInSession = 0;
+        won = false;
+        wrong = false;
+      });
       if (game.p.effects) unawaited(game.audio.play('tada'));
-      unawaited(game.say(_sessionEndMessage()));
     } else {
       setState(() {
         _indexInSession++;
         won = false;
         wrong = false;
       });
-      if (scroll.hasClients) scroll.jumpTo(0);
-      _newQuestion(previous: q.answer);
     }
+    if (scroll.hasClients) scroll.jumpTo(0);
+    _newQuestion(previous: q.answer);
   }
 
   /// دوباره امتحان کن: همان سؤال باقی بماند
@@ -305,22 +309,30 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     _newQuestion(previous: q.answer);
   }
 
-  /// نشست بعدی
-  void _onNextSession() {
-    game.audio.select();
-    setState(() {
-      _indexInSession = 0;
-      _correctInSession = 0;
-      _sessionCount++;
-      sessionDone = false;
-    });
-    _newQuestion(previous: -1);
+  Future<void> _playQuestionTime() async {
+    // فایل‌ها بر اساس ساعت ۱۲ ساعته نام‌گذاری شده‌اند: 01..12 و دقیقهٔ 00..59.
+    final totalMinutes = q.answer % (12 * 60);
+    final rawHour = totalMinutes ~/ 60;
+    final hour12 = rawHour == 0 ? 12 : rawHour;
+    final minute = totalMinutes % 60;
+    final fileName = '${hour12.toString().padLeft(2, '0')}${minute.toString().padLeft(2, '0')}.mp3';
+    try {
+      await _questionAudio.stop();
+      await _questionAudio.play(AssetSource('audio/clock/$fileName'));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('فایل صوتی این ساعت در دسترس نیست.')),
+      );
+    }
   }
 
   int themeColor() => game.p.themeColor;
 
   @override
   void dispose() {
+    _questionAudio.stop();
+    _questionAudio.dispose();
     scroll.dispose();
     super.dispose();
   }
@@ -331,35 +343,6 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       return Sky(title: title, child: const Pad(children: [Text('زمان بازی امروز تمام شد. فردا دوباره می‌بینمت!')]));
     }
 
-    // پایان نشست
-    if (sessionDone) {
-      return Sky(
-        title: title,
-        child: Stack(children: [
-          Pad(children: [
-            Owl(size: 160, mood: OwlMood.celebrating, wearing: game.p.wearing),
-            Card(
-              color: paper,
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(children: [
-                  Text(_sessionEndMessage(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'Lalezar', height: 1.4)),
-                  const SizedBox(height: 10),
-                  Text('نشست ${fa(_sessionCount)}: ${fa(_correctInSession)} از ${fa(_sessionSize)} درست', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text('کل پاسخ‌های درست: ${fa(_totalCorrect)}', style: const TextStyle(fontSize: 16)),
-                  Text('بهترین زنجیرهٔ این بازی: ${fa(_bestStreakThisRun)} درست پشت سر هم 🔥', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 14),
-                  PlayButton('🎮 نشست بعدی', _onNextSession, color: const Color(0xFF55EFC4)),
-                  PlayButton('🗺️ بازگشت به صفحهٔ اصلی', () => Navigator.of(context).popUntil((r) => r.isFirst), color: const Color(0xFFFFC76C)),
-                ]),
-              ),
-            ),
-          ]),
-          if (!MediaQuery.of(context).disableAnimations) const Positioned.fill(child: IgnorePointer(child: ConfettiOverlay())),
-        ]),
-      );
-    }
-
     return Sky(
       title: title,
       child: Stack(children: [
@@ -368,7 +351,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
           children: [
             // کارت پرسش
-            Container(
+            if (!(q.task == Task.read && q.kind != ClockKind.digital)) Container(
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF5DB),
                 borderRadius: BorderRadius.circular(24),
@@ -377,52 +360,37 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Column(children: [
-                  // نوار پیشرفت + شمارش زنجیره
-                  Row(children: [
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: (_indexInSession + (won ? 1 : 0)) / _sessionSize,
-                        semanticsLabel: 'پیشرفت نشست',
-                        minHeight: 8,
-                        borderRadius: BorderRadius.circular(8),
-                        backgroundColor: const Color(0xFFEAD9C0),
-                        valueColor: AlwaysStoppedAnimation(Color(themeColor())),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFEBC0),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFBE874A)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          q.prompt,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 23, color: ink, fontWeight: FontWeight.w800, height: 1.5),
+                        ),
                       ),
-                    ),
-                    if (_streak >= 2) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(color: const Color(0xFFFFD166), borderRadius: BorderRadius.circular(12)),
-                        child: Text('🔥 ${fa(_streak)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
-                      ),
+                      if (q.task == Task.set)
+                        IconButton(
+                          tooltip: 'شنیدن ساعت سؤال',
+                          onPressed: _playQuestionTime,
+                          icon: const Icon(Icons.volume_up_rounded, size: 30, color: Color(0xFF7542A5)),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFEAD9FF),
+                            minimumSize: const Size(48, 48),
+                          ),
+                        ),
                     ],
-                  ]),
-                  const SizedBox(height: 8),
-                  // جغد + متن تیکو
-                  Row(children: [
-                    Owl(size: 56, wearing: game.p.wearing, mood: won ? OwlMood.celebrating : wrong ? OwlMood.encouraging : OwlMood.thinking),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text('$userName، تیکو می‌پرسد', style: const TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: Color(0xFF174A4F)))),
-                  ]),
-                  Text(
-                    'سؤال ${fa(_indexInSession + 1)} از ${fa(_sessionSize)} • نشست ${fa(_sessionCount)}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFEBC0),
-                      borderRadius: const BorderRadiusDirectional.only(topStart: Radius.circular(5), topEnd: Radius.circular(18), bottomStart: Radius.circular(18), bottomEnd: Radius.circular(18)),
-                      border: Border.all(color: const Color(0xFFBE874A)),
-                    ),
-                    child: Text(q.prompt, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: ink, fontWeight: FontWeight.bold, height: 1.4)),
-                  ),
-                ]),
+                )
               ),
             ),
             const SizedBox(height: 10),
@@ -449,3 +417,4 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     );
   }
 }
+
