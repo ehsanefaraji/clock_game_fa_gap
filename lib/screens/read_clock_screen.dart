@@ -113,9 +113,6 @@ class DigitalReadClock extends StatelessWidget {
     final m2 = m % 10; // 0..9
     return _Panel(child: Column(children: [
       DigitalClock(h1: h1, h2: h2, m1: m1, m2: m2, editable: false, size: 1.0, themeId: g.p.digitalClockTheme),
-      const SizedBox(height: 14),
-      const Text('این ساعت چند است؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Vazirmatn')),
-      const SizedBox(height: 10),
       _Pairs(children: [
         for (final t in q.options)
           _Choice(words(t), answer == null ? null : () => answer?.call(t), correct: answer == null && t == q.answer),
@@ -227,8 +224,6 @@ class _DigitalSetClockState extends State<DigitalSetClock> {
         onM2Up: on ? () => _changeM2(1) : null,
         onM2Down: on ? () => _changeM2(-1) : null,
       ),
-      const SizedBox(height: 10),
-      const Text('با فلش‌های ▲▼ هر رقم را جداگانه تنظیم کن، بعد «بررسی» را بزن.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       const SizedBox(height: 12),
       // دکمهٔ بررسی
       SizedBox(

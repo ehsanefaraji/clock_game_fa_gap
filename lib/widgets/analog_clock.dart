@@ -139,15 +139,6 @@ class _AnalogClockState extends State<AnalogClock> {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
-          const Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 14,
-            children: [
-              Text('━ ساعت‌شمار', style: TextStyle(color: _hourInk, fontSize: 14, fontWeight: FontWeight.bold)),
-              Text('─ دقیقه‌شمار', style: TextStyle(color: _minuteInk, fontSize: 14, fontWeight: FontWeight.bold)),
-            ],
-          ),
         ]);
       });
 }

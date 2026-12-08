@@ -16,7 +16,7 @@ class _ParentScreenState extends State<ParentScreen> {
   @override
   void initState() {
     super.initState();
-    nameController = TextEditingController();
+    nameController = TextEditingController(text: GameScope.read(context).p.name);
   }
 
   @override
@@ -28,9 +28,6 @@ class _ParentScreenState extends State<ParentScreen> {
   @override
   Widget build(BuildContext context) {
     final g = GameScope.of(context), p = g.p;
-    if (nameController.text.isEmpty && p.name.isNotEmpty) {
-      nameController.text = p.name;
-    }
     return Sky(
       title: 'تنظیمات',
       child: Pad(children: [
@@ -53,6 +50,11 @@ class _ParentScreenState extends State<ParentScreen> {
                   hintStyle: TextStyle(fontFamily: 'Vazirmatn'),
                   labelText: 'نام جدید را وارد کنید',
                   border: OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    tooltip: 'پاک کردن نام',
+                    onPressed: () => nameController.clear(),
+                    icon: const Icon(Icons.clear_rounded),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
