@@ -57,10 +57,11 @@ ThemeData theme({int themeColorValue = 0xFF6C5CE7}) {
 }
 
 class Sky extends StatelessWidget {
-  const Sky({super.key, required this.title, required this.child, this.world = -1});
+  const Sky({super.key, required this.title, required this.child, this.world = -1, this.showAppBar = true});
   final String title;
   final Widget child;
   final int world;
+  final bool showAppBar;
   @override
   Widget build(BuildContext context) {
     final bg = world >= 0 && world < worldBgAssets.length ? worldBgAssets[world] : null;
@@ -74,7 +75,7 @@ class Sky extends StatelessWidget {
         ) : null,
       ),
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: showAppBar ? AppBar(title: Text(title)) : null,
         body: SafeArea(child: Center(child: ConstrainedBox(constraints:const BoxConstraints(maxWidth:630), child: child))),
       ),
     );
