@@ -111,17 +111,37 @@ class _AnalogClockState extends State<AnalogClock> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
-                  onPanStart: editable ? (d) => drag(d.localPosition, side, start: true) : null,
-                  onPanUpdate: editable ? (d) => drag(d.localPosition, side) : null,
+                  onPanStart: editable ? (d) => drag(d.localPosition - Offset(0, side * .20), side, start: true) : null,
+                  onPanUpdate: editable ? (d) => drag(d.localPosition - Offset(0, side * .20), side) : null,
                   onPanEnd: editable ? (_) => stop(commit: true) : null,
                   onPanCancel: editable ? () => stop(commit: false) : null,
-                  child: SizedBox.square(
-                    dimension: side,
+                  child: SizedBox(
+                    width: side,
+                    height: side * 1.20,
                     child: Stack(clipBehavior: Clip.none, children: [
-                      Positioned.fill(child: CustomPaint(
-                        painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
-                      )),
-                      Positioned(top: -side * .19, right: side * .39, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .22))),
+                      // ساعت در نیمهٔ پایین قرار می‌گیرد تا فضای مستقل کاراکتر
+                      // بالای صفحهٔ ساعت محفوظ بماند و با متن سؤال تداخل نکند.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: SizedBox.square(
+                          dimension: side,
+                          child: CustomPaint(
+                            painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        right: side * .37,
+                        child: IgnorePointer(
+                          child: _ClockMascot(
+                            theme: clockTheme(widget.themeId, ClockThemeKind.analog),
+                            size: side * .22,
+                          ),
+                        ),
+                      ),
                     ]),
                   ),
                 ),
