@@ -28,8 +28,8 @@ class PersonalRecordScreen extends StatelessWidget {
             : best < 20
                 ? 20
                 : ((best ~/ 10) + 1) * 10;
-    final progress = (best / nextGoal).clamp(0.0, 1.0);
-    final remaining = (nextGoal - best).clamp(0, nextGoal);
+    final progress = (best / nextGoal).clamp(0.0, 1.0).toDouble();
+    final remaining = (nextGoal - best).clamp(0, nextGoal).toInt();
 
     return Sky(
       title: 'چالش رکورد شخصی',
