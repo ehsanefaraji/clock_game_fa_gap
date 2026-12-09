@@ -47,20 +47,21 @@ class HomeScreen extends StatelessWidget {
                 title: 'خواندن ساعت دیجیتال', icon: Icons.av_timer_rounded,
                 color: const Color(0xFF075D78), onTap: () { if (!g.locked) go(context, LevelScreen(task: Task.read, kind: ClockKind.digital)); }),
               Positioned(
-                left: width * .40, top: height * .735, width: width * .52, height: height * .105,
+                left: width * .405, top: height * .718, width: width * .515, height: height * .135,
                 child: Material(color: Colors.transparent, child: InkWell(
                   onTap: () => go(context, const ShopScreen()),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    FittedBox(child: Text('فروشگاه ساعت', style: TextStyle(fontFamily: 'Lalezar', fontSize: 35, color: Colors.white, shadows: [Shadow(color: Color(0xFF5B145A), blurRadius: 3, offset: Offset(2, 3))]))),
-                    FittedBox(child: Text('⭐ ${fa(g.p.total)} ستاره', style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF58216C)))),
-                  ]),
+                  child: Center(child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    FittedBox(fit: BoxFit.scaleDown, child: Text('فروشگاه ساعت', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 35, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF5B145A), blurRadius: 3, offset: Offset(2, 3))]))),
+                    const SizedBox(height: 5),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text('⭐ ${fa(g.p.total)} ستاره', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, height: 1.0, fontWeight: FontWeight.w900, color: Color(0xFF58216C)))),
+                  ])),
                 )),
               ),
               Positioned(
-                left: width * .29, top: height * .875, width: width * .43, height: height * .09,
+                left: width * .27, top: height * .862, width: width * .46, height: height * .105,
                 child: Material(color: Colors.transparent, child: InkWell(
                   onTap: () => go(context, const ParentScreen()),
-                  child: const Center(child: FittedBox(child: Text('⚙ تنظیمات', style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))])))),
+                  child: const Center(child: Padding(padding: EdgeInsets.only(bottom: 2), child: FittedBox(fit: BoxFit.scaleDown, child: Text('⚙ تنظیمات', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))]))))),
                 )),
               ),
             ],
@@ -81,36 +82,64 @@ class HomeScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                _HomeCardArt(digital: isDigital, setting: isSet, accent: color, size: width * .20),
-                const SizedBox(height: 9),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    softWrap: true,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Vazirmatn',
-                      fontSize: width * .043,
-                      height: 1.12,
-                      fontWeight: FontWeight.w900,
-                      color: color,
-                      shadows: const [
-                        Shadow(color: Colors.white, blurRadius: 2, offset: Offset(0, 1)),
-                        Shadow(color: Color(0x55000000), blurRadius: 2, offset: Offset(0, 1)),
-                      ],
+            padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+            child: LayoutBuilder(builder: (context, card) {
+              final artSize = width * .275;
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: _HomeCardArt(digital: isDigital, setting: isSet, accent: color, size: artSize),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 4),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFF5D7), Color(0xFFFFD98A)],
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: const Color(0xFFFFF9E8), width: 2),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x66000000), blurRadius: 5, offset: Offset(0, 3)),
+                          BoxShadow(color: Color(0x88FFFFFF), blurRadius: 3, spreadRadius: -2),
+                        ],
+                      ),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            style: TextStyle(
+                              fontFamily: 'Vazirmatn',
+                              fontSize: width * .039,
+                              height: 1.05,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF173F70),
+                              shadows: const [Shadow(color: Color(0x55FFFFFF), blurRadius: 2, offset: Offset(0, 1))],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
           ),
         ),
       ),
@@ -208,8 +237,8 @@ class _HomeCardArt extends StatelessWidget {
   Widget build(BuildContext context) {
     if (digital) {
       return Container(
-        width: size * 1.48,
-        height: size * .72,
+        width: size * 1.82,
+        height: size * .94,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34445F), Color(0xFF101A31)]),
@@ -220,13 +249,13 @@ class _HomeCardArt extends StatelessWidget {
         child: Text(
           setting ? '۰۷:۵۲' : '۰۷:۵۲',
           textDirection: TextDirection.ltr,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Color(0xFF55E8FF), shadows: [Shadow(color: Color(0xFF00BFFF), blurRadius: 8)]),
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Color(0xFF55E8FF), shadows: [Shadow(color: Color(0xFF00BFFF), blurRadius: 8)]),
         ),
       );
     }
     return Container(
-      width: size * .82,
-      height: size * .82,
+      width: size * 1.02,
+      height: size * 1.02,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: const RadialGradient(center: Alignment(-.3, -.4), radius: .95, colors: [Color(0xFFFFFFFF), Color(0xFFFFE7B2), Color(0xFFE8A94E)]),
