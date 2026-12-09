@@ -1,10 +1,10 @@
 class PlayerProgress {
-  PlayerProgress(this.stars, this.owned, this.spent, this.coins, this.limit, this.music, this.voice, this.effects, this.wearing, this.daily, this.name, this.numbersPersian, this.themeColor, this.bestStreak);
+  PlayerProgress(this.stars, this.owned, this.spent, this.coins, this.limit, this.music, this.voice, this.effects, this.wearing, this.daily, this.name, this.numbersPersian, this.themeColor, this.bestStreak, [this.currentStreak = 0]);
   PlayerProgress.empty()
       : this({}, {}, 0, 0, 0, true, true, true, '', '', 'دوست کوچولو', true, 0xFF6C5CE7, 0);
   final Map<String,int> stars;
   final Set<String> owned;
-  int spent, coins, limit, bestStreak;
+  int spent, coins, limit, bestStreak, currentStreak;
   bool music, voice, effects, numbersPersian;
   String wearing, daily, name;
   int themeColor;
@@ -29,7 +29,7 @@ class PlayerProgress {
     'stars':stars,'owned':owned.toList(),'spent':spent,'coins':coins,'limit':limit,
     'music':music,'voice':voice,'effects':effects,'wearing':wearing,'daily':daily,
     'lastWorld':lastWorld,'name':name,'numbersPersian':numbersPersian,'themeColor':themeColor,
-    'bestStreak':bestStreak,'starWallet':starWallet,'ownedClockThemes':ownedClockThemes.toList(),
+    'bestStreak':bestStreak,'currentStreak':currentStreak,'starWallet':starWallet,'ownedClockThemes':ownedClockThemes.toList(),
     'analogClockTheme':analogClockTheme,'digitalClockTheme':digitalClockTheme,
   };
   factory PlayerProgress.fromJson(Map<String,dynamic> j) {
@@ -41,6 +41,7 @@ class PlayerProgress {
       j['wearing'] as String? ?? '',j['daily'] as String? ?? '',
       j['name'] as String? ?? 'دوست کوچولو',j['numbersPersian'] as bool? ?? true,
       j['themeColor'] as int? ?? 0xFF6C5CE7,j['bestStreak'] as int? ?? 0,
+      j['currentStreak'] as int? ?? 0,
     );
     p.lastWorld = (j['lastWorld'] as int? ?? 0).clamp(0, 4).toInt();
     p.starWallet = j['starWallet'] as int? ?? 0;
