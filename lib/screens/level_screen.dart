@@ -43,6 +43,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
   int _totalCorrect = 0;
   int _streak = 0; // زنجیرهٔ پاسخ‌های درست پشت سر هم
   int _bestStreakThisRun = 0;
+  bool _newPersonalRecord = false;
 
   Question q = Question(answer: 0, task: Task.read, kind: ClockKind.analogFive, options: const []);
   bool won = false;
@@ -90,20 +91,26 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     });
     unawaited(right ? HapticFeedback.lightImpact() : HapticFeedback.mediumImpact());
 
+    _newPersonalRecord = false;
     if (right) {
       _totalCorrect++;
       _correctInSession++;
       // هر پاسخ صحیح دقیقاً یک ستاره به کیف پول اضافه می‌کند.
       game.p.starWallet++;
-      game.save();
       _streak++;
       game.p.currentStreak = _streak;
       if (_streak > _bestStreakThisRun) _bestStreakThisRun = _streak;
-      if (_streak > game.p.bestStreak) {
+      _newPersonalRecord = _streak > game.p.bestStreak;
+      if (_newPersonalRecord) {
         game.p.bestStreak = _streak;
-        game.save();
       }
-      if (game.p.effects) unawaited(game.audio.correct());
+      // رکورد و زنجیرهٔ فعلی پس از به‌روزرسانی، یک‌جا ذخیره می‌شوند.
+      game.save();
+      if (game.p.effects) {
+        unawaited(_newPersonalRecord
+            ? game.audio.play('tada')
+            : game.audio.correct());
+      }
       _showCorrectPopup();
     } else {
       _streak = 0;
@@ -116,6 +123,9 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
 
   /// پیام تشویقی متنوع با توجه به زنجیرهٔ درست
   String _praiseMessage() {
+    if (_newPersonalRecord) {
+      return '🏆 آفرین قهرمان $userName! رکورد قبلیت رو شکستی! $_streak پاسخ درست پشت سر هم!';
+    }
     if (_streak >= 10) return '🏆 معجزه کردی $userName! ۱۰ تا پشت سر هم درست!';
     if (_streak >= 7) return '🔥 چه زنجیره‌ای $userName! $_streak تا پشت سر هم!';
     if (_streak >= 5) return '⭐ پنج تا پشت سر هم $userName! فوق‌العاده‌ای!';
