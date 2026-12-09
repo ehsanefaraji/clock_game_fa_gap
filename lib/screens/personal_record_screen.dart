@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../theme/app_theme.dart';
 
-String fa(int value) => value.toString().replaceAllMapped(
+String toPersianDigits(int value) => value.toString().replaceAllMapped(
       RegExp(r'\d'),
       (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match[0]!)],
     );
@@ -68,7 +68,7 @@ class PersonalRecordScreen extends StatelessWidget {
             Text(
               best == 0
                   ? 'هنوز رکوردی ثبت نشده؛ اولین زنجیره‌ات را بساز!'
-                  : 'بهترین رکورد تو ${fa(best)} پاسخ درست پشت سر هم است!',
+                  : 'بهترین رکورد تو ${toPersianDigits(best)} پاسخ درست پشت سر هم است!',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
@@ -86,7 +86,7 @@ class PersonalRecordScreen extends StatelessWidget {
             child: _RecordStat(
               icon: Icons.local_fire_department_rounded,
               title: 'رکورد فعلی',
-              value: fa(current),
+              value: toPersianDigits(current),
               suffix: 'پشت سر هم',
               color: const Color(0xFFFF8A45),
             ),
@@ -96,7 +96,7 @@ class PersonalRecordScreen extends StatelessWidget {
             child: _RecordStat(
               icon: Icons.workspace_premium_rounded,
               title: 'بهترین رکورد',
-              value: fa(best),
+              value: toPersianDigits(best),
               suffix: 'پشت سر هم',
               color: _gold,
             ),
@@ -108,7 +108,7 @@ class PersonalRecordScreen extends StatelessWidget {
             child: _RecordStat(
               icon: Icons.stars_rounded,
               title: 'ستاره‌های در دسترس',
-              value: fa(walletStars),
+              value: toPersianDigits(walletStars),
               suffix: 'ستاره',
               color: const Color(0xFFFFC43D),
             ),
@@ -118,7 +118,7 @@ class PersonalRecordScreen extends StatelessWidget {
             child: _RecordStat(
               icon: Icons.auto_awesome_rounded,
               title: 'ستاره‌های مرحله‌ها',
-              value: fa(levelStars),
+              value: toPersianDigits(levelStars),
               suffix: 'ستاره',
               color: const Color(0xFF19A7A0),
             ),
@@ -146,7 +146,7 @@ class PersonalRecordScreen extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                '${fa(nextGoal)} پاسخ صحیح متوالی',
+                '${toPersianDigits(nextGoal)} پاسخ صحیح متوالی',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Vazirmatn',
@@ -169,7 +169,7 @@ class PersonalRecordScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'فقط ${fa(remaining)} پاسخ درست دیگر تا هدف بعدی!',
+                'فقط ${toPersianDigits(remaining)} پاسخ درست دیگر تا هدف بعدی!',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Vazirmatn',
