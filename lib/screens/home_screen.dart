@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../models/question.dart';
@@ -70,20 +71,49 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _homeAction(double width, double height, {required double left, required double top, required double w, required double h, required String title, required IconData icon, required Color color, required VoidCallback onTap}) {
+    final isDigital = icon == Icons.pin_rounded || icon == Icons.av_timer_rounded;
+    final isSet = icon == Icons.touch_app_rounded || icon == Icons.pin_rounded;
     return Positioned(
       left: width * left, top: height * top, width: width * w, height: height * h,
-      child: Material(color: Colors.transparent, child: InkWell(
-        borderRadius: BorderRadius.circular(28),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-          child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-            Icon(icon, size: width * .095, color: Colors.white, shadows: [Shadow(color: color, blurRadius: 6, offset: const Offset(1, 3))]),
-            const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(title, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: width * .052, height: 1.15, fontWeight: FontWeight.w900, color: color, shadows: const [Shadow(color: Colors.white, blurRadius: 1)]))),
-          ]),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(30),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                _HomeCardArt(digital: isDigital, setting: isSet, accent: color, size: width * .20),
+                const SizedBox(height: 9),
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Vazirmatn',
+                      fontSize: width * .043,
+                      height: 1.12,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                      shadows: const [
+                        Shadow(color: Colors.white, blurRadius: 2, offset: Offset(0, 1)),
+                        Shadow(color: Color(0x55000000), blurRadius: 2, offset: Offset(0, 1)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      )),
+      ),
     );
   }
 
@@ -165,3 +195,75 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+
+
+class _HomeCardArt extends StatelessWidget {
+  const _HomeCardArt({required this.digital, required this.setting, required this.accent, required this.size});
+  final bool digital;
+  final bool setting;
+  final Color accent;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (digital) {
+      return Container(
+        width: size * 1.48,
+        height: size * .72,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34445F), Color(0xFF101A31)]),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: const Color(0xFFB8DFFF), width: 3),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 7, offset: Offset(0, 4)), BoxShadow(color: Color(0x88FFFFFF), blurRadius: 3, spreadRadius: -2)],
+        ),
+        child: Text(
+          setting ? '۰۷:۵۲' : '۰۷:۵۲',
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: Color(0xFF55E8FF), shadows: [Shadow(color: Color(0xFF00BFFF), blurRadius: 8)]),
+        ),
+      );
+    }
+    return Container(
+      width: size * .82,
+      height: size * .82,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(center: Alignment(-.3, -.4), radius: .95, colors: [Color(0xFFFFFFFF), Color(0xFFFFE7B2), Color(0xFFE8A94E)]),
+        border: Border.all(color: const Color(0xFF2877D2), width: 5),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 7, offset: Offset(0, 4)), BoxShadow(color: Color(0x99FFFFFF), blurRadius: 4, spreadRadius: -2)],
+      ),
+      child: CustomPaint(painter: _HomeMiniClockPainter(accent: accent, setting: setting)),
+    );
+  }
+}
+
+class _HomeMiniClockPainter extends CustomPainter {
+  const _HomeMiniClockPainter({required this.accent, required this.setting});
+  final Color accent;
+  final bool setting;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * .39;
+    final tick = Paint()..color = const Color(0xFF234D78)..strokeWidth = 2.2..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final a = i * 3.141592653589793 / 6;
+      final p1 = c + Offset(math.sin(a), -math.cos(a)) * r;
+      final p2 = c + Offset(math.sin(a), -math.cos(a)) * r * .84;
+      canvas.drawLine(p1, p2, tick);
+    }
+    final hour = Paint()..color = const Color(0xFF1769B0)..strokeWidth = size.width * .055..strokeCap = StrokeCap.round;
+    final minute = Paint()..color = const Color(0xFFE64C2E)..strokeWidth = size.width * .045..strokeCap = StrokeCap.round;
+    canvas.drawLine(c, c + Offset(0, -r * .48), hour);
+    canvas.drawLine(c, c + Offset(r * .60, -r * .38), minute);
+    canvas.drawCircle(c, size.width * .055, Paint()..color = const Color(0xFF174D83));
+    if (setting) {
+      final finger = Paint()..color = const Color(0xFFFFC18C);
+      canvas.drawCircle(Offset(size.width * .76, size.height * .72), size.width * .105, finger);
+      canvas.drawLine(Offset(size.width * .76, size.height * .72), Offset(size.width * .70, size.height * .48), Paint()..color = const Color(0xFFFFC18C)..strokeWidth = size.width * .10..strokeCap = StrokeCap.round);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _HomeMiniClockPainter old) => old.accent != accent || old.setting != setting;
+}

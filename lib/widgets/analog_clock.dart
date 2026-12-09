@@ -100,47 +100,63 @@ class _AnalogClockState extends State<AnalogClock> {
         final isMinute = hour == false && _tickMinute != null;
         // دقیقهٔ نمایش در ذره‌بین: هنگام کشیدن از _tickMinute استفاده می‌کنیم
         final displayMinute = _tickMinute ?? (widget.time % 60);
-        return Column(children: [
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Semantics(
-                image: !editable,
-                label: widget.reveal ? 'ساعت روی ${words(widget.time)}' : 'صفحهٔ ساعت',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onPanStart: editable ? (d) => drag(d.localPosition, side, start: true) : null,
-                  onPanUpdate: editable ? (d) => drag(d.localPosition, side) : null,
-                  onPanEnd: editable ? (_) => stop(commit: true) : null,
-                  onPanCancel: editable ? () => stop(commit: false) : null,
-                  child: SizedBox.square(
-                    dimension: side,
-                    child: Stack(clipBehavior: Clip.none, children: [
-                      Positioned.fill(child: CustomPaint(
-                        painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
-                      )),
-                      Positioned(top: -side * .19, right: side * .39, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .22))),
-                    ]),
-                  ),
-                ),
-              ),
-              // ذره‌بین دقیقه: هنگام کشیدن عقربهٔ دقیقه، عدد دقیقه را بزرگ نمایش بده
-              if (widget.magnify && isMinute)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Center(
-                      child: _MinuteMagnifier(
-                        minute: displayMinute,
-                        persian: widget.persianNumbers,
+        final mascotSize = side * .22;
+        final mascotBand = side * .20;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // برای کاراکتر یک نوار مستقل رزرو می‌شود؛ بنابراین هرگز روی سؤال بالای
+            // صفحه نمی‌افتد و با جابه‌جایی ساعت، فضای آن هم در چیدمان لحاظ می‌شود.
+            SizedBox(
+              width: side,
+              height: side + mascotBand,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: mascotBand,
+                    left: 0,
+                    width: side,
+                    height: side,
+                    child: Semantics(
+                      image: !editable,
+                      label: widget.reveal ? 'ساعت روی ${words(widget.time)}' : 'صفحهٔ ساعت',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onPanStart: editable ? (d) => drag(d.localPosition, side, start: true) : null,
+                        onPanUpdate: editable ? (d) => drag(d.localPosition, side) : null,
+                        onPanEnd: editable ? (_) => stop(commit: true) : null,
+                        onPanCancel: editable ? () => stop(commit: false) : null,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CustomPaint(painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId)),
+                            if (widget.magnify && isMinute)
+                              IgnorePointer(
+                                child: Center(
+                                  child: _MinuteMagnifier(minute: displayMinute, persian: widget.persianNumbers),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ]);
+                  Positioned(
+                    top: 0,
+                    right: side * .37,
+                    width: mascotSize,
+                    height: mascotSize,
+                    child: IgnorePointer(
+                      child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: mascotSize),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
       });
 }
 
