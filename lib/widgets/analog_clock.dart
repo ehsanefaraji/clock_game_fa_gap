@@ -111,49 +111,31 @@ class _AnalogClockState extends State<AnalogClock> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
-                  onPanStart: editable ? (d) => drag(d.localPosition - Offset(0, side * .20), side, start: true) : null,
-                  onPanUpdate: editable ? (d) => drag(d.localPosition - Offset(0, side * .20), side) : null,
+                  onPanStart: editable ? (d) => drag(d.localPosition, side, start: true) : null,
+                  onPanUpdate: editable ? (d) => drag(d.localPosition, side) : null,
                   onPanEnd: editable ? (_) => stop(commit: true) : null,
                   onPanCancel: editable ? () => stop(commit: false) : null,
-                  child: SizedBox(
-                    width: side,
-                    height: side * 1.20,
+                  child: SizedBox.square(
+                    dimension: side,
                     child: Stack(clipBehavior: Clip.none, children: [
-                      // ساعت در نیمهٔ پایین قرار می‌گیرد تا فضای مستقل کاراکتر
-                      // بالای صفحهٔ ساعت محفوظ بماند و با متن سؤال تداخل نکند.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: SizedBox.square(
-                          dimension: side,
-                          child: CustomPaint(
-                            painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 0,
-                        right: side * .37,
-                        child: IgnorePointer(
-                          child: _ClockMascot(
-                            theme: clockTheme(widget.themeId, ClockThemeKind.analog),
-                            size: side * .22,
-                          ),
-                        ),
-                      ),
+                      Positioned.fill(child: CustomPaint(
+                        painter: _Clock(widget.time, _tickMinute, hour, widget.persianNumbers, widget.themeId),
+                      )),
+                      Positioned(top: -side * .19, right: side * .39, child: IgnorePointer(child: _ClockMascot(theme: clockTheme(widget.themeId, ClockThemeKind.analog), size: side * .22))),
                     ]),
                   ),
                 ),
               ),
               // ذره‌بین دقیقه: هنگام کشیدن عقربهٔ دقیقه، عدد دقیقه را بزرگ نمایش بده
               if (widget.magnify && isMinute)
-                Positioned(
-                  top: -8,
-                  right: -8,
-                  child: _MinuteMagnifier(
-                    minute: displayMinute,
-                    persian: widget.persianNumbers,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Center(
+                      child: _MinuteMagnifier(
+                        minute: displayMinute,
+                        persian: widget.persianNumbers,
+                      ),
+                    ),
                   ),
                 ),
             ],
