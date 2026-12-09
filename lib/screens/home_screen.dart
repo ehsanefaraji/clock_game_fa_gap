@@ -50,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                 left: width * .405, top: height * .718, width: width * .515, height: height * .135,
                 child: Material(color: Colors.transparent, child: InkWell(
                   onTap: () => go(context, const ShopScreen()),
-                  child: Transform.translate(offset: const Offset(0, -10), child: Center(child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  child: Transform.translate(offset: const Offset(0, -22), child: Center(child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                     FittedBox(fit: BoxFit.scaleDown, child: Text('فروشگاه ساعت', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 35, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF5B145A), blurRadius: 3, offset: Offset(2, 3))]))),
                     const SizedBox(height: 5),
                     FittedBox(fit: BoxFit.scaleDown, child: Text('⭐ ${fa(g.p.total)} ستاره', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Vazirmatn', fontSize: 18, height: 1.0, fontWeight: FontWeight.w900, color: Color(0xFF58216C)))),
@@ -61,7 +61,7 @@ class HomeScreen extends StatelessWidget {
                 left: width * .27, top: height * .862, width: width * .46, height: height * .105,
                 child: Material(color: Colors.transparent, child: InkWell(
                   onTap: () => go(context, const ParentScreen()),
-                  child: Center(child: Transform.translate(offset: const Offset(0, -8), child: FittedBox(fit: BoxFit.scaleDown, child: Text('⚙ تنظیمات', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))]))))),
+                  child: Center(child: Transform.translate(offset: const Offset(0, -18), child: FittedBox(fit: BoxFit.scaleDown, child: Text('⚙ تنظیمات', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))]))))),
                 )),
               ),
             ],
@@ -286,12 +286,55 @@ class _AnalogHomeClockPainter extends CustomPainter {
     canvas.drawLine(c,mEnd,Paint()..color=const Color(0xFFE8492F)..strokeWidth=r*.085..strokeCap=StrokeCap.round);
     canvas.drawCircle(c,r*.095,Paint()..color=const Color(0xFF075CB1));
     if (setting) {
-      final hand=c+Offset(r*.52,r*.32);
-      canvas.drawOval(Rect.fromCenter(center:hand,width:r*.53,height:r*.40),
-        Paint()..shader=const LinearGradient(colors:[Color(0xFFFFE0BC),Color(0xFFFFB979),Color(0xFFF39B65)]).createShader(Rect.fromCenter(center:hand,width:r*.53,height:r*.40)));
-      final finger=hand.translate(-r*.08,-r*.10), tip=c+Offset(r*.51,-r*.25);
-      canvas.drawLine(finger,tip,Paint()..color=const Color(0xFFFFC18C)..strokeWidth=r*.19..strokeCap=StrokeCap.round);
-      canvas.drawCircle(tip,r*.095,Paint()..color=const Color(0xFFFFD1A6));
+      // A clearly recognizable child's hand: wrist, palm, pointing index finger and thumb.
+      final skin = Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFE7CF), Color(0xFFFFC18F), Color(0xFFEFA06C)],
+        ).createShader(Rect.fromCircle(center: c, radius: r));
+      final outline = Paint()
+        ..color = const Color(0xFFCE8057)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * .018;
+
+      // Wrist enters from the lower-right edge of the clock.
+      final wristStart = c + Offset(r * .78, r * .55);
+      final wristEnd = c + Offset(r * .48, r * .31);
+      canvas.drawLine(wristStart, wristEnd,
+          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .25..strokeCap = StrokeCap.round);
+      canvas.drawLine(wristStart, wristEnd, outline..strokeWidth = r * .012);
+
+      final palm = Rect.fromCenter(
+        center: c + Offset(r * .48, r * .29),
+        width: r * .48,
+        height: r * .43,
+      );
+      canvas.drawOval(palm, skin);
+      canvas.drawOval(palm, outline);
+
+      // Index finger points directly at the red minute hand tip.
+      final fingertip = mEnd;
+      final fingerBase = c + Offset(r * .39, r * .16);
+      canvas.drawLine(fingerBase, fingertip,
+          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .145..strokeCap = StrokeCap.round);
+      canvas.drawLine(fingerBase, fingertip, outline..strokeWidth = r * .012);
+      canvas.drawCircle(fingertip, r * .073, skin);
+      canvas.drawCircle(fingertip, r * .073, outline);
+      // A visible thumb makes the hand silhouette immediately readable.
+      final thumbStart = c + Offset(r * .30, r * .32);
+      final thumbEnd = c + Offset(r * .19, r * .19);
+      canvas.drawLine(thumbStart, thumbEnd,
+          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .13..strokeCap = StrokeCap.round);
+      canvas.drawLine(thumbStart, thumbEnd, outline..strokeWidth = r * .012);
+      canvas.drawCircle(thumbEnd, r * .065, skin);
+      canvas.drawCircle(thumbEnd, r * .065, outline);
+      // Small nail highlight on the pointing fingertip.
+      canvas.drawOval(Rect.fromCenter(
+        center: fingertip.translate(-r * .015, r * .025),
+        width: r * .045,
+        height: r * .025,
+      ), Paint()..color = const Color(0xFFFFF0E4));
       canvas.drawCircle(c,r*.075,Paint()..color=const Color(0xFF075CB1));
     }
   }
