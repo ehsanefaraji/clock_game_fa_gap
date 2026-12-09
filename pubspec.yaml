@@ -1,7 +1,7 @@
 name: clock_game_fa
 description: Persian analog clock learning game
 publish_to: none
-version: 1.5.7+13
+version: 1.5.9+15
 environment:
   sdk: '^3.7.0'
 dependencies:
