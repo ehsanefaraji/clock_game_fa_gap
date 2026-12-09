@@ -286,56 +286,94 @@ class _AnalogHomeClockPainter extends CustomPainter {
     canvas.drawLine(c,mEnd,Paint()..color=const Color(0xFFE8492F)..strokeWidth=r*.085..strokeCap=StrokeCap.round);
     canvas.drawCircle(c,r*.095,Paint()..color=const Color(0xFF075CB1));
     if (setting) {
-      // A clearly recognizable child's hand: wrist, palm, pointing index finger and thumb.
+      // A polished, toy-like pointing hand matching the supplied home-screen reference.
+      // Coordinates are relative to the clock radius; the index finger points to the
+      // red minute hand while the palm remains in the lower-right of the dial.
+      Offset hp(double x, double y) => c + Offset(x * r, y * r);
+      final hand = Path();
+      void move(double x, double y) {
+        final p = hp(x, y);
+        hand.moveTo(p.dx, p.dy);
+      }
+      void curve(double x1, double y1, double x2, double y2, double x3, double y3) {
+        final a = hp(x1, y1), b = hp(x2, y2), d = hp(x3, y3);
+        hand.cubicTo(a.dx, a.dy, b.dx, b.dy, d.dx, d.dy);
+      }
+      void line(double x, double y) {
+        final p = hp(x, y);
+        hand.lineTo(p.dx, p.dy);
+      }
+      // Rounded index fingertip, aimed at the minute hand near the 2.
+      move(.290, -.502);
+      curve(.340, -.550, .420, -.525, .450, -.450);
+      curve(.290, -.295, .315, -.125, .365, .045);
+      // Top of the curled fingers.
+      curve(.405, -.005, .455, -.045, .505, -.015);
+      curve(.570, .020, .570, .095, .535, .145);
+      curve(.600, .105, .675, .145, .675, .215);
+      curve(.675, .275, .625, .315, .585, .345);
+      // Right edge of the palm and wrist.
+      curve(.715, .365, .785, .445, .755, .535);
+      curve(.735, .615, .665, .660, .600, .680);
+      line(.875, .865);
+      curve(.915, .895, .905, .965, .850, .990);
+      curve(.810, 1.010, .755, .985, .715, .955);
+      line(.405, .755);
+      // Lower palm and thumb mound.
+      curve(.300, .715, .205, .650, .155, .555);
+      curve(.105, .470, .090, .385, .130, .325);
+      curve(.170, .265, .250, .270, .310, .325);
+      curve(.270, .235, .235, .135, .215, .045);
+      curve(.365, -.090, .320, -.285, .290, -.502);
+      hand.close();
+
+      final handShadow = Paint()
+        ..color = const Color(0x550A315C)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      canvas.drawPath(hand.shift(Offset(r * .018, r * .025)), handShadow);
+
       final skin = Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE7CF), Color(0xFFFFC18F), Color(0xFFEFA06C)],
-        ).createShader(Rect.fromCircle(center: c, radius: r));
-      final outline = Paint()
-        ..color = const Color(0xFFCE8057)
+          colors: const [
+            Color(0xFFFFF0DF),
+            Color(0xFFFFD1AE),
+            Color(0xFFFFB982),
+            Color(0xFFE99566),
+          ],
+          stops: const [0, .36, .76, 1],
+        ).createShader(Rect.fromCircle(center: hp(.48, .30), radius: r * .92));
+      canvas.drawPath(hand, skin);
+      canvas.drawPath(hand, Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = r * .018;
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = r * .014
+        ..color = const Color(0xFFD8875D));
 
-      // Wrist enters from the lower-right edge of the clock.
-      final wristStart = c + Offset(r * .78, r * .55);
-      final wristEnd = c + Offset(r * .48, r * .31);
-      canvas.drawLine(wristStart, wristEnd,
-          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .25..strokeCap = StrokeCap.round);
-      canvas.drawLine(wristStart, wristEnd, outline..strokeWidth = r * .012);
+      // Soft highlight on the pointing finger and knuckles gives the hand volume.
+      final highlight = Paint()
+        ..color = const Color(0x99FFF7EC)
+        ..strokeWidth = r * .018
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(hp(.330, -.465), hp(.365, -.285), highlight);
+      canvas.drawLine(hp(.405, .105), hp(.455, .165), highlight);
+      canvas.drawLine(hp(.535, .205), hp(.590, .255), highlight);
 
-      final palm = Rect.fromCenter(
-        center: c + Offset(r * .48, r * .29),
-        width: r * .48,
-        height: r * .43,
+      // Small rounded nail at the index fingertip.
+      canvas.drawOval(
+        Rect.fromCenter(center: hp(.350, -.450), width: r * .060, height: r * .085),
+        Paint()..color = const Color(0xFFFFE5D3),
       );
-      canvas.drawOval(palm, skin);
-      canvas.drawOval(palm, outline);
+      canvas.drawOval(
+        Rect.fromCenter(center: hp(.350, -.450), width: r * .060, height: r * .085),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = r * .008..color = const Color(0xFFE9A17B),
+      );
 
-      // Index finger points directly at the red minute hand tip.
-      final fingertip = mEnd;
-      final fingerBase = c + Offset(r * .39, r * .16);
-      canvas.drawLine(fingerBase, fingertip,
-          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .145..strokeCap = StrokeCap.round);
-      canvas.drawLine(fingerBase, fingertip, outline..strokeWidth = r * .012);
-      canvas.drawCircle(fingertip, r * .073, skin);
-      canvas.drawCircle(fingertip, r * .073, outline);
-      // A visible thumb makes the hand silhouette immediately readable.
-      final thumbStart = c + Offset(r * .30, r * .32);
-      final thumbEnd = c + Offset(r * .19, r * .19);
-      canvas.drawLine(thumbStart, thumbEnd,
-          Paint()..color = const Color(0xFFFFC18F)..strokeWidth = r * .13..strokeCap = StrokeCap.round);
-      canvas.drawLine(thumbStart, thumbEnd, outline..strokeWidth = r * .012);
-      canvas.drawCircle(thumbEnd, r * .065, skin);
-      canvas.drawCircle(thumbEnd, r * .065, outline);
-      // Small nail highlight on the pointing fingertip.
-      canvas.drawOval(Rect.fromCenter(
-        center: fingertip.translate(-r * .015, r * .025),
-        width: r * .045,
-        height: r * .025,
-      ), Paint()..color = const Color(0xFFFFF0E4));
-      canvas.drawCircle(c,r*.075,Paint()..color=const Color(0xFF075CB1));
+      // Repaint the clock's central cap over the hand so the dial still feels layered.
+      canvas.drawCircle(c, r * .075, Paint()..color = const Color(0xFF075CB1));
+      canvas.drawCircle(c.translate(-r * .018, -r * .020), r * .025,
+          Paint()..color = const Color(0x887DD7FF));
     }
   }
   @override
