@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
 import 'shop_screen.dart';
+import 'personal_record_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -41,6 +42,15 @@ class HomeScreen extends StatelessWidget {
               ]),
             ),
           ]),
+        ),
+
+        // چالش رکورد شخصی
+        _SectionCard(
+          icon: Icons.emoji_events_rounded,
+          title: 'چالش رکورد شخصی',
+          subtitle: 'رکوردت را ببین و از خودت جلو بزن!',
+          color: const Color(0xFFFFE6A8),
+          onTap: () => go(context, const PersonalRecordScreen()),
         ),
 
         // بخش ۱: خواندن ساعت
