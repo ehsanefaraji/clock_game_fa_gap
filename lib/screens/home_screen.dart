@@ -61,7 +61,7 @@ class HomeScreen extends StatelessWidget {
                 left: width * .27, top: height * .862, width: width * .46, height: height * .105,
                 child: Material(color: Colors.transparent, child: InkWell(
                   onTap: () => go(context, const ParentScreen()),
-                  child: const Center(child: Transform.translate(offset: Offset(0, -8), child: FittedBox(fit: BoxFit.scaleDown, child: Text('⚙ تنظیمات', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))]))))),
+                  child: Center(child: Transform.translate(offset: const Offset(0, -8), child: FittedBox(fit: BoxFit.scaleDown, child: Text('⚙ تنظیمات', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 29, height: 1.0, color: Colors.white, shadows: [Shadow(color: Color(0xFF06418D), blurRadius: 3, offset: Offset(1, 3))]))))),
                 )),
               ),
             ],
@@ -262,11 +262,14 @@ class _AnalogHomeClockPainter extends CustomPainter {
       colors: [Color(0xFFFFFFFF), Color(0xFFFFF7E9), Color(0xFFE9D8C2)],
     ).createShader(Rect.fromCircle(center: c, radius: r*.88)));
     for (var i=0;i<60;i++) {
-      final a=i*math.pi/30, outer=r*.79, inner=r*(i%5==0?.70:.755);
+      final a = i * math.pi / 30;
+      final outer = r * .79;
+      final inner = r * (i % 5 == 0 ? .70 : .755);
       canvas.drawLine(c+Offset(math.sin(a),-math.cos(a))*outer,
         c+Offset(math.sin(a),-math.cos(a))*inner,
         Paint()..color=i%5==0?const Color(0xFF244F83):const Color(0xFF9DB5C8)
-          ..strokeWidth=i%5==0?r*.025:r*.009..strokeCap=StrokeCap.round);
+          ..strokeWidth = i % 5 == 0 ? r * .025 : r * .009
+          ..strokeCap = StrokeCap.round);
     }
     for (var n=1;n<=12;n++) {
       final a=n*math.pi/6, pos=c+Offset(math.sin(a),-math.cos(a))*(r*.59);
@@ -369,7 +372,7 @@ class _DigitalHomeClockPainter extends CustomPainter {
         ..lineTo(p.dx-s*.28,p.dy-s*.38)
         ..quadraticBezierTo(p.dx-s*.48,p.dy-s*.38,p.dx-s*.42,p.dy-s*.2)..close();
     }
-    canvas.drawShadow(path,const Color(0x99000000),3,true);
+    c.drawShadow(path, const Color(0x99000000), 3, true);
     c.drawPath(path,Paint()..shader=const LinearGradient(colors:[Color(0xFFFFE86B),Color(0xFFFFA900)]).createShader(Rect.fromCircle(center:p,radius:s*.5)));
     c.drawPath(path,Paint()..style=PaintingStyle.stroke..strokeWidth=s*.055..color=const Color(0xFFFFF4C4));
   }
