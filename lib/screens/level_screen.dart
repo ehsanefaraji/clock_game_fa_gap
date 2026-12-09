@@ -66,6 +66,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
     super.initState();
     _questionAudio.setReleaseMode(ReleaseMode.stop);
     game = GameScope.read(context);
+    _streak = game.p.currentStreak;
     _newQuestion(previous: -1);
   }
 
@@ -96,6 +97,7 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       game.p.starWallet++;
       game.save();
       _streak++;
+      game.p.currentStreak = _streak;
       if (_streak > _bestStreakThisRun) _bestStreakThisRun = _streak;
       if (_streak > game.p.bestStreak) {
         game.p.bestStreak = _streak;
@@ -105,6 +107,8 @@ class _LevelScreenState extends State<LevelScreen> with SingleTickerProviderStat
       _showCorrectPopup();
     } else {
       _streak = 0;
+      game.p.currentStreak = 0;
+      game.save();
       if (game.p.effects) unawaited(game.audio.wrong());
       _showWrongPopup();
     }
